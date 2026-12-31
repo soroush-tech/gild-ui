@@ -87,6 +87,9 @@ importers:
       '@playwright/test':
         specifier: ^1.66.1
         version: 1.66.1
+      '@soroush.studio/vite-wire':
+        specifier: 0.4.0
+        version: 0.4.0(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
       '@soroush.tech/eslint-config':
         specifier: workspace:*
         version: link:../../packages/eslint-config
@@ -4618,6 +4621,11 @@ packages:
   '@sindresorhus/is@7.2.0':
     resolution: {integrity: sha512-P1Cz1dWaFfR4IR+U13mqqiGsLFf1KbayybWwdd2vfctdV6hDpUkgCY0nKOLLTMSoRd/jJNjtbqzf13K8DCCXQw==}
     engines: {node: '>=18'}
+
+  '@soroush.studio/vite-wire@0.4.0':
+    resolution: {integrity: sha512-/gRkI55DPBC2A+NlO4N462/RULjn0vNsZ06jHiQ5c0uNl6msmfXvHmA3ePzUXvqNr0kZpbixIbE7RvcRQFioog==}
+    peerDependencies:
+      vite: ^8.0.0
 
   '@soroush.tech/ai-watermark-guard-darwin-arm64@0.2.0':
     resolution: {integrity: sha512-ssf8ybqz8QW0Wco2kneZLB+mHj+2VqQgmzO5KhgdRIPRaTpx8GEvFX/IaK6BJs5Sjw0+6YtZ7bzhOQuxiIJ32A==}
@@ -12590,6 +12598,10 @@ snapshots:
   '@sinclair/typebox@0.27.12': {}
 
   '@sindresorhus/is@7.2.0': {}
+
+  '@soroush.studio/vite-wire@0.4.0(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))':
+    dependencies:
+      vite: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)
 
   '@soroush.tech/ai-watermark-guard-darwin-arm64@0.2.0':
     optional: true

@@ -3,6 +3,7 @@ import { createRequire } from 'node:module'
 import path, { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import mdx from '@mdx-js/rollup'
+import { studioVite } from '@soroush.studio/vite-wire'
 import react from '@vitejs/plugin-react'
 import rehypeHighlight from 'rehype-highlight'
 import rehypeSlug from 'rehype-slug'
@@ -22,6 +23,7 @@ export default defineConfig({
     'import.meta.env.PUBLIC_ENV__DOCS_SECTION': JSON.stringify(process.env.DOCS_SECTION ?? ''),
   },
   plugins: [
+    studioVite(),
     {
       // Before react/vike so `.mdx` reaches them as compiled JS. The plugin pair and
       // options mirror the markdown package's Preview, so .mdx and runtime .md render
