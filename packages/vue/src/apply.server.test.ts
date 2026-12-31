@@ -4,7 +4,7 @@ import { renderToString } from 'vue/server-renderer'
 import { darkTheme } from '@gild-ui/core/theme'
 import { ThemeProvider } from './ThemeProvider'
 import { StyleSheet, apply } from './index'
-import { extractPageStyles, styleCache } from './engine'
+import { extractPageStyles, getStyleCache } from './engine'
 import { must } from './testing/css'
 
 const styles = StyleSheet.create({ hero: { objectFit: 'cover' } })
@@ -17,6 +17,6 @@ describe('apply in a server render', () => {
       })
     )
     const [, name] = must(/<img class="(gild-[\w-]+)">/.exec(html))
-    expect(extractPageStyles(styleCache, html).css).toContain(`.${name}{object-fit:cover;}`)
+    expect(extractPageStyles(getStyleCache(), html).css).toContain(`.${name}{object-fit:cover;}`)
   })
 })

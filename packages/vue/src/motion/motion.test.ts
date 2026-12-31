@@ -2,7 +2,7 @@ import { defineComponent, h } from 'vue'
 import { mount } from '@vue/test-utils'
 import { darkTheme } from '@gild-ui/core/theme'
 import { keyframes as rootKeyframes } from '..'
-import { styleCache } from '../engine'
+import { getStyleCache } from '../engine'
 import { mountThemed } from '../testing/css'
 import { styled } from '../styled'
 import * as motion from '.'
@@ -42,7 +42,7 @@ describe('the motion entry', () => {
       ...motion.transition({ property: 'transform', duration: 150 }),
     })
     mountThemed(() => h(Box), darkTheme)
-    const { css } = styleCache.extract()
+    const { css } = getStyleCache().extract()
     expect(css).toContain(`@keyframes ${fadeIn}`)
     expect(css).toContain(`animation-name:${fadeIn}`)
     expect(css).toContain('animation-duration:200ms')

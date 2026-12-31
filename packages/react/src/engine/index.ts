@@ -1,5 +1,5 @@
 // Raw engine escape hatches - most apps only need `Global` + `globalStyles` to render their own
-// global styles, and `configure`, called once in the app's setup module. `CacheProvider` + `styleCache` are
+// global styles, and `configure`, called once in the app's setup module. `CacheProvider` + `getStyleCache()` are
 // for server rendering: the cache the engine and the components write to (the configured one, the
 // library's own by default), and the one the extraction of `@gild-ui/react/server` reads.
 // `createCache` makes a cache of your own to give `configure`. `setNonceSource` gives a strict style
@@ -22,5 +22,5 @@ export {
 } from '@gild-ui/react-core/styleEngine'
 export { CacheProvider } from '../theme/CacheProvider'
 export { configure, type ConfigureOptions } from './configure'
-export { styleCache } from './styleCache'
+export { getStyleCache, styleCache } from './styleCache'
 export { globalStyles } from './globalStyles'

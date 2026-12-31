@@ -7,8 +7,9 @@ import { styled } from '../styled'
 import { mountComponent, mountThemed } from '../testing/css'
 import { Direction } from '../Direction'
 import * as engine from '.'
+import libraryCache from './styleCache'
 
-const { configure, createCache, styleCache } = engine
+const { configure, createCache, getStyleCache } = engine
 
 const classOf = () =>
   mountThemed(() => h(View, { m: 1 }))
@@ -18,7 +19,7 @@ const classOf = () =>
 describe('configure', () => {
   it('writes to the library cache with the gild prefix by default', () => {
     expect(classOf()).toMatch(/^gild-/)
-    expect(styleCache.extract().css).toContain('gild-')
+    expect(getStyleCache().extract().css).toContain('gild-')
   })
 
   it('takes a cache of its own, which writes the same prefix', () => {
@@ -58,7 +59,7 @@ describe('configure', () => {
 
   // The engine is made, and given its options, at its first style.
   it("sets the style memo the app asks for on the library's cache, and leaves it on otherwise", () => {
-    const setStyleMemo = vi.spyOn(styleCache, 'setStyleMemo')
+    const setStyleMemo = vi.spyOn(libraryCache, 'setStyleMemo')
     resetForTests()
     configure()
     classOf()
@@ -97,7 +98,7 @@ describe('right to left', () => {
     resetForTests()
     configure({ plugins: [rtl()] })
     mountThemed(() => h(View, { ml: 1 }))
-    const { css } = styleCache.extract()
+    const { css } = getStyleCache().extract()
     // `:where()` keeps each rule as strong as the class alone.
     expect(css).toMatch(/:where\(:dir\(ltr\)\)\{margin-left:/)
     expect(css).toMatch(/:where\(:dir\(rtl\)\)\{margin-right:/)

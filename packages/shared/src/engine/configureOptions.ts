@@ -10,7 +10,7 @@ import { assertPrefix, PREFIX } from './prefix'
 export interface ConfigureOwnProps<T, Cache, Plugin> {
   /** The theme of anything with no provider above it: the server render, and the first render. Defaults to the built-in `darkTheme`. */
   serverTheme?: T & Exact<T, Theme>
-  /** The cache every rule is written to. Defaults to `styleCache`, the library's own; with a plugin that makes the sheet of the cache (`compiled()`), the engine makes the cache instead, with the key and options of `styleCache`. A cache of your own (a shadow root or an iframe as its container) comes from `createCache` of the engine entry, which starts its key with Gild UI's prefix (`gild`, or `gild-admin` for `key: 'admin'`); any other is refused. */
+  /** The cache every rule is written to. Defaults to the library's own; with a plugin that makes the sheet of the cache (`compiled()`), the engine makes the cache instead, with the key and options of the library's. `getStyleCache()` of the engine entry returns the one in use. A cache of your own (a shadow root or an iframe as its container) comes from `createCache` of the engine entry, which starts its key with Gild UI's prefix (`gild`, or `gild-admin` for `key: 'admin'`); any other is refused. */
   cache?: Cache
   /** What each declaration goes through before it is written, in order: `[rtl()]` writes both directions of a style in one class. None by default. */
   plugins?: readonly Plugin[]

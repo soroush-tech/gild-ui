@@ -1,13 +1,13 @@
 import { h } from 'vue'
 import { createTheme, darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet, type ThemeComponents } from '..'
-import { styleCache } from '../engine'
+import { getStyleCache } from '../engine'
 import { mountComponent, rulesOf } from '../testing/css'
 import { Card } from './Card'
 
 // The rules of an element's classes, with their states and pseudo-elements.
 const allRules = (element: Element) => {
-  const { css } = styleCache.extract()
+  const { css } = getStyleCache().extract()
   return Array.from(element.classList)
     .flatMap((name) => css.match(new RegExp(String.raw`\.${name}[^{]*\{[^}]*\}`, 'g')) ?? [])
     .join('')

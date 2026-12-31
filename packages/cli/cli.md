@@ -70,7 +70,7 @@ writes `themes`, `setup` and `Providers` into `src/theme` (`theme` with no `src`
 `wireSetup` (Vike's `+onCreateGlobalContext`, edited or written next to the shallowest global file),
 and plans the renderer with `src/plan/vikeWiring.ts`. With vike-react it writes two files next to the
 shallowest `+config` that imports `vike-react/config`: `+Wrapper`, every page inside
-`<CacheProvider value={styleCache}>` and `<Providers>` on the server and in the browser, and
+`<CacheProvider value={getStyleCache()}>` and `<Providers>` on the server and in the browser, and
 `+headHtmlEnd`, `ThemeScript` and the styles `styleServer` extracts from `pageContext.pageHtmlString`, the
 HTML vike-react rendered before it calls the hook - the starter's extraction in vike-react's own hooks.
 A `+Wrapper` or `+headHtmlEnd` the app has there already is never edited: it is taken as set up when it
@@ -105,7 +105,7 @@ the one place a library's Vue plugin goes):
 
 - **vike-vue** (`planVikeVueInit`, `src/plan/vikeVueWiring.ts`): `setup()` in `+onCreateGlobalContext`
   (`wireSetup`), and next to the shallowest `+config` that imports `vike-vue/config`, `+headHtmlEnd`
-  (`extractPageStyles(styleCache, pageContext.pageHtmlString, { context: pageContext.ssrContext })`,
+  (`extractPageStyles(getStyleCache(), pageContext.pageHtmlString, { context: pageContext.ssrContext })`,
   with the theme script), `+onCreateApp` (`installPlugins(pageContext.app)`) and `+Layout.vue`, written,
   or edited with `wrapVueLayout` in its standard shape (one `<template>` and one `</template>` at the
   start of a line, a `<script setup>` or no script). Its fixture is `fixtures/vike-vue-app`.
@@ -284,7 +284,7 @@ TypeScript 6 at most, so the starter's TypeScript is this package's `typescript-
   page ships no script; the layout has no scheme switch.
 
 `+onRenderHtml` renders the page with `styleServer` from `@gild-ui/react/server` (Gild UI's
-`styleCache`; no `@umber-style/*` dependency in the app), and
+cache, `getStyleCache()`; no `@umber-style/*` dependency in the app), and
 puts the styles it used in the head, after `ThemeScript`, which puts the stored theme on `<html>`
 before the first paint; `+onRenderClient` hydrates it with the same cache. Both render `PageShell`,
 the page inside `+Layout`, which renders `<Providers>` (every theme of the app) and the header's

@@ -2,7 +2,7 @@ import { createSSRApp, defineComponent, h, nextTick, ref } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { mount } from '@vue/test-utils'
 import { createTheme, darkTheme, lightTheme } from '@gild-ui/core/theme'
-import { styleCache } from '../engine'
+import { getStyleCache } from '../engine'
 import { styled } from '../styled'
 import { ThemeScript, themeScript } from '../ThemeScript'
 import { useSwitchTheme } from '../useSwitchTheme'
@@ -37,9 +37,11 @@ const mountSet = (props: Record<string, unknown>) =>
 // The rules that declare a name of the set, with the colour scheme each declares.
 const declared = () =>
   Object.fromEntries(
-    [...styleCache.extract().css.matchAll(/:root\[data-theme="([^"]+)"\][^{]*\{([^}]*)\}/g)].map(
-      ([, name, body]) => [name, /color-scheme:([a-z]+)/.exec(body)?.[1]]
-    )
+    [
+      ...getStyleCache()
+        .extract()
+        .css.matchAll(/:root\[data-theme="([^"]+)"\][^{]*\{([^}]*)\}/g),
+    ].map(([, name, body]) => [name, /color-scheme:([a-z]+)/.exec(body)?.[1]])
   )
 
 afterEach(() => {

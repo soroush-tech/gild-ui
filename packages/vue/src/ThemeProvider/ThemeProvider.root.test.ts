@@ -2,7 +2,7 @@
 import { createSSRApp, defineComponent, h, type VNodeChild } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { darkTheme, lightTheme } from '@gild-ui/core/theme'
-import { extractPageStyles, styleCache } from '../engine'
+import { extractPageStyles, getStyleCache } from '../engine'
 import { themeClass } from '..'
 import { useTheme } from '../useTheme'
 import { View } from '../View'
@@ -20,7 +20,7 @@ const Name = defineComponent(() => {
 const page = async (render: () => VNodeChild) => {
   const context = {}
   const html = await renderToString(createSSRApp({ render }), context)
-  return { html, css: extractPageStyles(styleCache, html, { context }).css }
+  return { html, css: extractPageStyles(getStyleCache(), html, { context }).css }
 }
 
 describe('ThemeProvider isRoot', () => {

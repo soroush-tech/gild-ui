@@ -50,8 +50,8 @@ setup()
 
 - **The app's own components are compiled**: a `const` exported by a `.ts` file, made by `styled` of `@gild-ui/vue`. One made in `<script setup>` is made again for each instance, and stays at run time, as Gild UI's own components do, from `node_modules`.
 - **Keep `configure` in a file of its own**, and let one module use `compiled()`.
-- **Give `configure` no `cache`**: with `compiled()` the engine makes the cache, with the key and options of `styleCache`, and a cache of your own stops the build.
-- **A page rendered on a server** keeps `extractPageStyles(styleCache, html, { context })` of `@gild-ui/vue/engine`: with `compiled()`, `configure` makes `styleCache` the cache the engine made. Read it where it is used, after `setup()` has run. Put the style element after the links of the CSS files.
+- **Give `configure` no `cache`**: with `compiled()` the engine makes the cache, with the key and options of the library's own, and a cache of your own stops the build.
+- **A page rendered on a server** keeps `extractPageStyles(getStyleCache(), html, { context })` of `@gild-ui/vue/engine`: with `compiled()`, `getStyleCache()` returns the cache the engine made. Call it where the cache is used, after `setup()` has run. Put the style element after the links of the CSS files.
 
 ## The run time: `@gild-ui/vite-vue/runtime`
 

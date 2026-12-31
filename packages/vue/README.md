@@ -132,7 +132,7 @@ Opt in once, in `setup()`: `configure({ serverTheme: themes.light, plugins: [rtl
 
 The input memo is opt-in: `configure({ serverTheme, hasInputMemo: true })` has a styled component keep the class its style functions gave for the props they read and the theme, and skip them for the same props. Gild UI's own style functions depend on their props and the theme alone; a component of the app's whose functions read anything else turns it off for itself, `styled(tag, { inputMemo: false })` ([docs](../react/docs/engine.md#configure)).
 
-The style memo is on: `styleCache` remembers the class of a style by its contents and skips compiling the same contents again, which changes no class or rule. `configure({ serverTheme, hasStyleMemo: false })` turns it off, on `styleCache` or on the `cache` given ([docs](../react/docs/engine.md#configure)).
+The style memo is on: the library's cache remembers the class of a style by its contents and skips compiling the same contents again, which changes no class or rule. `configure({ serverTheme, hasStyleMemo: false })` turns it off, on the library's cache or on the `cache` given ([docs](../react/docs/engine.md#configure)).
 
 ## Motion
 
@@ -143,12 +143,12 @@ The style memo is on: `styleCache` remembers the class of a style by its content
 ```ts
 import { createSSRApp } from 'vue'
 import { renderToString } from 'vue/server-renderer'
-import { extractPageStyles, styleCache } from '@gild-ui/vue/engine'
+import { extractPageStyles, getStyleCache } from '@gild-ui/vue/engine'
 
 // One context for each page: the same object goes to the render and to extractPageStyles.
 const context = {}
 const html = await renderToString(createSSRApp(App), context)
-const style = extractPageStyles(styleCache, html, { context }).tag // a <style> for the head
+const style = extractPageStyles(getStyleCache(), html, { context }).tag // a <style> for the head
 ```
 
 Give `extractPageStyles` the `context` the page was rendered with: its CSS then holds the root theme that

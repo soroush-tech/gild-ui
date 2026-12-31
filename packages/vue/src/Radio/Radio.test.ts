@@ -1,7 +1,7 @@
 import { h, nextTick, ref } from 'vue'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
-import { styleCache } from '../engine'
+import { getStyleCache } from '../engine'
 import { mountComponent, mountThemed, must, rulesOf } from '../testing/css'
 import { Form } from '../Form'
 import { FormControl } from '../FormControl'
@@ -29,10 +29,14 @@ describe('Radio', () => {
     expect(icon().querySelectorAll('circle')).toHaveLength(3)
     expect(label()?.textContent).toBe('Apple')
     // Unchecked in the controls' track; chosen in the palette's.
-    expect(styleCache.extract().css).toContain('.rb-unchecked{color:var(--gild-control-track)')
-    expect(styleCache.extract().css).toContain('.rb-checked{color:var(--gild-palette-default-main)')
+    expect(getStyleCache().extract().css).toContain('.rb-unchecked{color:var(--gild-control-track)')
+    expect(getStyleCache().extract().css).toContain(
+      '.rb-checked{color:var(--gild-palette-default-main)'
+    )
     expect(rulesOf(icon())).toContain('font-size:var(--gild-icon-md)')
-    expect(styleCache.extract().css).toContain('input:checked ~ span > .rb-unchecked{display:none')
+    expect(getStyleCache().extract().css).toContain(
+      'input:checked ~ span > .rb-unchecked{display:none'
+    )
   })
 
   it("takes its color from the theme's defaultProps when it has none", () => {
@@ -45,7 +49,9 @@ describe('Radio', () => {
         components: { Radio: { defaultProps: { color: 'info' } } },
       }
     )
-    expect(styleCache.extract().css).toContain('.rb-checked{color:var(--gild-palette-info-main)')
+    expect(getStyleCache().extract().css).toContain(
+      '.rb-checked{color:var(--gild-palette-info-main)'
+    )
   })
 
   it('has no label without a default slot, and takes its icons as slots', () => {
@@ -135,7 +141,9 @@ describe('Radio', () => {
     expect(input().getAttribute('aria-describedby')).toBe('props')
     expect(input().tabIndex).toBe(-1)
     expect(input().classList).toContain('own-input')
-    expect(styleCache.extract().css).toContain('.rb-checked{color:var(--gild-palette-success-main)')
+    expect(getStyleCache().extract().css).toContain(
+      '.rb-checked{color:var(--gild-palette-success-main)'
+    )
     document.body.innerHTML = ''
     mountThemed(() =>
       field({ inputProps: { 'aria-describedby': 'props' }, 'aria-describedby': 'own' })

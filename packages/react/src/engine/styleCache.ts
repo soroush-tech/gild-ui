@@ -4,7 +4,7 @@ import type { Cache, UmberCache } from '@umber-style/react'
 
 /**
  * The library's own cache, and the one the engine writes to unless `compiled()` is among the plugins
- * (see `styleCache` below): `configureEngine` gives it to the engine, so a `CacheProvider` over it, the extraction with `createInstance(styleCache)` and the
+ * (see `getStyleCache` below): `configureEngine` gives it to the engine, so a `CacheProvider` over it, the extraction with `createInstance(getStyleCache())` and the
  * engine's own styles share one cache, and a page holds each rule once.
  *
  * `hasStyleMemo` and `hasColorFallbacks` are the engine's too, and are given here: an engine given a cache
@@ -31,16 +31,36 @@ const libraryCache: UmberCache = createCache({
 
 export default libraryCache
 
+/** Reads the cache the engine writes to: the library's own until `configure` says which (`setEngineCache`). */
+let readEngineCache: () => Cache = () => libraryCache
+
 /**
- * `styleCache` as the engine entry exports it: the cache the engine writes to, read when it is used, after
- * `configure`. It is the library's own cache above, unless `compiled()` of the compiler is among the
- * plugins: the engine then makes the cache, so that the plugin is told of it, and `configure` puts that
- * cache here. So `<CacheProvider value={styleCache}>` and the extraction of a page read the cache the
- * engine writes to either way. A live binding: a module that copies it before `configure` keeps the first.
+ * The cache the engine writes to, read when it is called: the one `<CacheProvider value={getStyleCache()}>`
+ * and the extraction of a page take. After `configure` it is the cache `configure` gave the engine (the
+ * library's own above, or the app's own `cache`), or, with `compiled()` of the compiler among the plugins
+ * and no cache of the app's, the one the engine made so that the plugin is told of it. Before `configure`
+ * it is the library's own cache, which `configure` gives the engine when no plugin makes the cache, and
+ * calling it does not start the engine, so `configure` may still come after. Call it where the cache is
+ * used (in the render of a page), not once when a module loads: a plugin that makes the cache changes it.
+ */
+export const getStyleCache = (): Cache => readEngineCache()
+
+/** Makes `read` what `getStyleCache` returns: `configure` calls it. */
+export const setEngineCache = (read: () => Cache): void => {
+  readEngineCache = read
+}
+
+/**
+ * The cache the engine writes to, as `configure` left it: the library's own cache above, unless
+ * `compiled()` of the compiler is among the plugins, when it is the cache the engine made. A live
+ * binding: a module that copies it before `configure` keeps the first.
+ *
+ * @deprecated Use `getStyleCache()`, which reads the cache when it is called: `styleCache` is removed in
+ * Gild UI 0.6, and `npx @gild-ui/cli migrate` rewrites it.
  */
 export let styleCache: Cache = libraryCache
 
-/** Makes `cache` the `styleCache` of the engine entry: `configure` calls it. */
+/** Makes `cache` the `styleCache` of the engine entry: `configure` calls it. Removed with `styleCache` in 0.6. */
 export const setStyleCache = (cache: Cache): void => {
   styleCache = cache
 }

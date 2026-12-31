@@ -301,7 +301,7 @@ the [fonts guide](https://gild-ui.soroush.design/react/installation/#fonts).
   every theme, and the page's base styles with `Global`), with the header and its light and dark
   switch.
 - `src/pages/+headHtmlEnd` puts the theme script and the styles the page used at the end of its head:
-  `extractPageStyles(styleCache, html, { context })` of `@gild-ui/vue/engine`, from the HTML vike-vue
+  `extractPageStyles(getStyleCache(), html, { context })` of `@gild-ui/vue/engine`, from the HTML vike-vue
   rendered and the context it rendered it with.
 - `src/pages/+onCreateGlobalContext` runs `src/theme/setup`, and `src/pages/+onCreateApp` installs
   the plugins of `src/theme/plugins` on each Vue app vike-vue creates.
@@ -1315,20 +1315,32 @@ and this one moves it to 0.5.0.
 
 0.5 is still being written: what else it changes joins this section, and the step, as it lands.
 
-`styleCache` of `@gild-ui/react/engine` and `@gild-ui/vue/engine` is typed as the engine's `Cache` in
-0.5 (it was `UmberCache`, the cache `createCache` makes). The members only `UmberCache` has - `key`,
+`styleCache` of `@gild-ui/react/engine` and `@gild-ui/vue/engine` is deprecated in 0.5, and removed in
+0.6: `getStyleCache()` returns the cache the engine writes to when it is called, where `styleCache` is a
+live binding that a module copying it before `configure` keeps the first of. The step rewrites a named
+import of `styleCache` from an engine entry, renamed or not, to `getStyleCache`, and each use of it to
+`getStyleCache()`: `<CacheProvider value={getStyleCache()}>`, `extractPageStyles(getStyleCache(), html)`.
+What it cannot rewrite with one right answer in every app it reports (`CACHE-002`), with its file and
+line: a read through a namespace import (`engine.styleCache`: write `engine.getStyleCache()`), a
+re-export from an engine entry, and an import whose file imports `styleCache` of both entries, declares
+the name again, has a `getStyleCache` of its own, exports the binding or reads it in a type
+(`typeof styleCache`). For those, import `getStyleCache` and call it where the cache is used. A `.vue`
+file is yours to change.
+
+The cache is also typed as the engine's `Cache` in 0.5 (it was `UmberCache`, the cache `createCache`
+makes). The members only `UmberCache` has - `key`,
 `compat`, `inserted`, `sheet`, `insert`, and `registered` read by class name - no longer type-check on
-it. The step reports each read of one (`CACHE-001`), with its file and line, and changes nothing: read
+it. The step reports each read of one (`CACHE-001`), with its file and line, and changes nothing more: read
 what the engine's `Cache` has (`prefix` in place of `key`, `registered` as a map, with `get` and `has`,
 `getRules(name)` for the rules of a class), or make the cache with `createCache` of the engine entry,
 give it to `configure({ cache })`, and read that one, which is an `UmberCache`. It follows `styleCache`
 from its import, renamed or through a namespace (`engine.styleCache`), in JavaScript and TypeScript
 files; a copy in a variable of your own and a `.vue` file are yours to check.
 
-`styleCache` is also a live binding now: with `compiled()` of the compiler among the plugins of
-`configure`, it is the cache the engine makes, which `configure` sets. A module that copies it before
-`configure` runs keeps the library's own cache. An app of 0.4 has no `compiled()`, so nothing changes
-for it until it adds one; read `styleCache` where it is used, after `configure`, when it does.
+With `compiled()` of the compiler among the plugins of `configure`, the engine makes the cache, and
+`getStyleCache()` returns that one once `configure` has run; before it, the library's own. An app of 0.4
+has no `compiled()`, so nothing changes for it until it adds one; call `getStyleCache()` where the cache
+is used (in the render of a page), not once when a module loads, when it does.
 
 What 0.5 changes with no change to your code - the UmberStyle version, `ThemeSyntax` declared once in
 `@gild-ui/core/syntax` for the three markdown packages (each still exports it) - is not migrated and not
@@ -1336,9 +1348,10 @@ reported, and the new packages of the build-time compiler (`@gild-ui/vite-react`
 with `/runtime`) are yours to take up.
 
 - **A source file that names `styleCache` and an engine entry and does not parse** (`PARSE`), left as
-  it is.
+  it is: rewrite its `styleCache` by hand.
 
 The step's folder, `src/migrate/steps/gild-ui-0.5.0/`, holds its fixtures: an app of the family on
 0.4 with the registry, the MCP server and the command line, in each range style, an app of React and
-Vue whose server renders read members of `styleCache`, and one on 0.3 that takes the steps to 0.4.0
+Vue whose server renders read members of `styleCache`, a Vike app of React and Vue with each shape of
+`styleCache` the step rewrites or reports, and one on 0.3 that takes the steps to 0.4.0
 and 0.5.0 in one run.

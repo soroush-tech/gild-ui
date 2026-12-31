@@ -54,14 +54,14 @@ setup()
 
 - **Keep `configure` in a file of its own**, as the setup module is: the build cannot run a file that also mounts the app.
 - **One module uses `compiled()`.** Two are an error that names both.
-- **Give `configure` no `cache`.** With `compiled()` the engine makes the cache itself, with the key and the options of `styleCache`, so that the plugin is told of it. A `cache` of your own stops the build: importing the setup module does not configure the default style.
+- **Give `configure` no `cache`.** With `compiled()` the engine makes the cache itself, with the key and the options of the library's own, so that the plugin is told of it. A `cache` of your own stops the build: importing the setup module does not configure the default style.
 - The other calls of `setup()` stay as they are: the same call again does nothing.
 
 ## Pages rendered on a server
 
 The server sends the CSS of each page in style elements, as without the compiler, and the CSS files of the build have to stand before them; Vike puts the files first in the head, so a Vike app has the right order with every set-up of [server rendering](../react/docs/server.md). An app that streams a document whose `<html>` React renders gives the CSS files to `preinit` of `react-dom` with a `precedence` of their own, in that component, and renders no `<link>` for them: on React 19.1 a `<link precedence>` in `<head>` puts the files after the style elements ([the engine's page](https://github.com/soroush-tech/umber-style/blob/main/docs/vite.md#pages-rendered-on-a-server)).
 
-- **`<CacheProvider value={styleCache}>` and `styleServer` stay as they are.** With `compiled()`, `configure` makes `styleCache` the cache the engine made, so the components, the provider and the extraction share one cache, as without the compiler. Read `styleCache` where it is used, after `setup()` has run: a module that copies it into a variable of its own before that keeps the library's first cache.
+- **`<CacheProvider value={getStyleCache()}>` and `styleServer` stay as they are.** With `compiled()`, `getStyleCache()` returns the cache the engine made, so the components, the provider and the extraction share one cache, as without the compiler. Call `getStyleCache()` where the cache is used, after `setup()` has run: before that it returns the library's own cache.
 - `leaveOut(styles, files)` of `/runtime` leaves the static styles of the CSS files that every page links out of the HTML ([below](#leaveoutstyles-files)). It is optional: without it the page looks the same and its HTML is larger.
 
 **Vike** needs two more lines in `vite.config.ts`. The build resolves the config as for a development server in production mode to run the modules, and Vike's plugin refuses that: leave it out then. And the entries of Vike are modules only its plugin knows, so the setup module is added to the entries of the browser build.
@@ -110,7 +110,7 @@ configure({ serverTheme: themes.light, plugins: [compiled()] })
 
 In a production build in a browser the rules that the run time writes go into a constructed style sheet that stands after every CSS file, also one of a chunk that loads late, and so does a copy of the rules a server sent; the classes that the CSS files hold are not worked out or written again. In development, and on a server that does not call `leaveOut`, it changes nothing.
 
-With it, `configure` gives the engine no cache: the engine makes the cache, with the key and the options of the library's own, because it tells the plugin of a cache only when it makes it. `configure` then makes `styleCache` of [`@gild-ui/react/engine`](../react/docs/engine.md#cacheprovider-and-stylecache) that cache, so `<CacheProvider value={styleCache}>` and `styleServer` work as without the compiler. An app without `compiled()` is not changed.
+With it, `configure` gives the engine no cache: the engine makes the cache, with the key and the options of the library's own, because it tells the plugin of a cache only when it makes it. `getStyleCache()` of [`@gild-ui/react/engine`](../react/docs/engine.md#cacheprovider-and-getstylecache) then returns that cache, so `<CacheProvider value={getStyleCache()}>` and `styleServer` work as without the compiler. An app without `compiled()` is not changed.
 
 ### `leaveOut(styles, files)`
 

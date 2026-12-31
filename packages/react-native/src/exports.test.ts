@@ -24,7 +24,14 @@ const left: Record<string, Names> = {
     ],
   },
   './engine': {
-    values: ['CacheProvider', 'createCache', 'globalStyles', 'setNonceSource', 'styleCache'],
+    values: [
+      'CacheProvider',
+      'createCache',
+      'getStyleCache',
+      'globalStyles',
+      'setNonceSource',
+      'styleCache',
+    ],
     types: ['CachePlugin', 'ThemeRefs'],
   },
   './Modal': {

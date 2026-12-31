@@ -195,7 +195,7 @@ describe('the fixture app of vike-vue', () => {
     expect(read('pages/+onCreateApp.ts')).toContain(
       "import { installPlugins } from '../theme/plugins'"
     )
-    expect(read('pages/+headHtmlEnd.ts')).toContain('extractPageStyles(styleCache, html')
+    expect(read('pages/+headHtmlEnd.ts')).toContain('extractPageStyles(getStyleCache(), html')
     const layout = read('pages/+Layout.vue')
     expect(layout).toContain('<template>\n  <Providers>\n    <div class="layout">')
     expect(layout).toContain('    </div>\n  </Providers>\n</template>')
@@ -283,7 +283,7 @@ describe('the fixture app of Astro with Vue', () => {
     expect(config).toContain("integrations: [setupEngine(), vue({ appEntrypoint: '/src/vueApp' })]")
     expect(config).toContain('const run = "import { setup } from \'/src/theme/setup.ts\'; setup()"')
     expect(read('src/vueApp.ts')).toContain("import { installPlugins } from './theme/plugins'")
-    expect(read('src/middleware.ts')).toContain('extractPageStyles(styleCache, html)')
+    expect(read('src/middleware.ts')).toContain('extractPageStyles(getStyleCache(), html)')
     expect(getOutput()).toContain('Each Vue part of a page is an app of its own')
 
     const path = join(root, 'package.json')

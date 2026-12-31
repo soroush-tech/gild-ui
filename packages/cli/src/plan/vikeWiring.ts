@@ -47,7 +47,7 @@ function findSetting(files: readonly string[], folder: string, name: string): st
 /** The wrapper vike-react renders every page in: Gild UI's style cache and the app's providers. */
 export function createWrapperSource(providers: string, isTypeScript: boolean): string {
   const props = isTypeScript ? '{ children }: { readonly children: ReactNode }' : '{ children }'
-  return `${isTypeScript ? "import type { ReactNode } from 'react'\n" : ''}import { CacheProvider, styleCache } from '${APP_PACKAGE}/engine'
+  return `${isTypeScript ? "import type { ReactNode } from 'react'\n" : ''}import { CacheProvider, getStyleCache } from '${APP_PACKAGE}/engine'
 import { Providers } from '${providers}'
 
 /**
@@ -57,7 +57,7 @@ import { Providers } from '${providers}'
  */
 export default function Wrapper(${props}) {
   return (
-    <CacheProvider value={styleCache}>
+    <CacheProvider value={getStyleCache()}>
       <Providers>{children}</Providers>
     </CacheProvider>
   )
@@ -128,10 +128,10 @@ ${createHeadHtmlEndSource(app.scheme, app.isTypeScript)}`
     renderer.manual.push(
       `${wrapper} is the app's own, so init leaves it as it is. Render what it wraps inside Gild UI's style cache and the providers:
 
-import { CacheProvider, styleCache } from '${APP_PACKAGE}/engine'
+import { CacheProvider, getStyleCache } from '${APP_PACKAGE}/engine'
 import { Providers } from '${providers}'
 
-<CacheProvider value={styleCache}><Providers>{children}</Providers></CacheProvider>`
+<CacheProvider value={getStyleCache()}><Providers>{children}</Providers></CacheProvider>`
     )
   }
 
@@ -183,12 +183,12 @@ function planOwnHooks(app: VikeApp, providersPath: string, renderer: VikeRendere
   renderer.manual.push(
     `${hooks.join(', ')} render the page with the app's own code, so init leaves them as they are. In both hooks, render the page inside Gild UI's style cache and the providers; in +onRenderHtml, put the theme script and the styles the page used in <head>:
 
-import { CacheProvider, styleCache } from '${APP_PACKAGE}/engine'
+import { CacheProvider, getStyleCache } from '${APP_PACKAGE}/engine'
 import { styleServer } from '${APP_PACKAGE}/server'
 import { ThemeScript } from '${APP_PACKAGE}/ThemeScript'
 import { Providers } from '${providers}'
 
-const page = <CacheProvider value={styleCache}><Providers><Page /></Providers></CacheProvider>
+const page = <CacheProvider value={getStyleCache()}><Providers><Page /></Providers></CacheProvider>
 // +onRenderHtml
 const html = renderToString(page)
 const styles = styleServer.constructStyleTagsFromChunks(styleServer.extractCriticalToChunks(html))

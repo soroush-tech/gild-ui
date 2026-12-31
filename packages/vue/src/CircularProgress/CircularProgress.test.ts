@@ -1,5 +1,5 @@
 import { StyleSheet } from '..'
-import { styleCache } from '../engine'
+import { getStyleCache } from '../engine'
 import { h, nextTick, ref } from 'vue'
 import { circularProgressGeometry } from '@gild-ui/shared/styles/CircularProgress'
 import { mountComponent, mountThemed, rulesOf, written } from '../testing/css'
@@ -35,7 +35,7 @@ describe('CircularProgress', () => {
       /animation-name:(keyframes-\w+);animation-duration:1400ms;animation-timing-function:linear;/.exec(
         rulesOf(wrapper.find('span').element)
       ) ?? ['', 'none']
-    expect(styleCache.extract().css).toContain(`@keyframes ${name}{`)
+    expect(getStyleCache().extract().css).toContain(`@keyframes ${name}{`)
     const circle = rulesOf(wrapper.find('circle').element)
     expect(circle).toContain('stroke-dasharray:80px, 200px')
     expect(circle).toMatch(

@@ -1,13 +1,13 @@
 import { h } from 'vue'
 import { StyleSheet } from '..'
-import { styleCache } from '../engine'
+import { getStyleCache } from '../engine'
 import { mountComponent, mountThemed, rulesOf } from '../testing/css'
 import { Table } from './Table'
 import { TableSortLabel } from './TableSortLabel'
 
 /** Whether a rule of the element's classes under `selector` holds `declaration`. */
 const hasRule = (element: Element, selector: string, declaration: string) => {
-  const { css } = styleCache.extract()
+  const { css } = getStyleCache().extract()
   return Array.from(element.classList).some((name) =>
     new RegExp(String.raw`\.${name}${selector}[^{]*\{[^}]*${declaration}`).test(css)
   )

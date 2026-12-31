@@ -2,12 +2,12 @@ import { mount, type VueWrapper } from '@vue/test-utils'
 import { h, type Component, type VNodeChild } from 'vue'
 import { darkTheme } from '@gild-ui/core/theme'
 import { ThemeProvider } from '../ThemeProvider'
-import { styleCache } from '../engine'
+import { getStyleCache } from '../engine'
 import type { Theme } from '@gild-ui/shared/theme/themes'
 
 /** The rules of the classes an element has, as the engine wrote them: `margin:var(--gild-space-2);`. */
 export const rulesOf = (element: Element): string => {
-  const { css } = styleCache.extract()
+  const { css } = getStyleCache().extract()
   return Array.from(element.classList)
     .flatMap((name) => css.match(new RegExp(String.raw`\.${name}\{[^}]*\}`, 'g')) ?? [])
     .join('')

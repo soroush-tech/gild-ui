@@ -2,7 +2,7 @@ import { h, type Component, nextTick, reactive } from 'vue'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { installPopover } from '@gild-ui/shared/dom/installPopover'
 import { StyleSheet } from '..'
-import { styleCache } from '../engine'
+import { getStyleCache } from '../engine'
 import { mountComponent, mountThemed, must, rulesOf } from '../testing/css'
 import { Drawer, DrawerToggle } from '.'
 
@@ -24,7 +24,7 @@ const isShown = () => panel().hasAttribute('data-popover-open')
 
 /** Every rule of an element's classes, nested ones (`:popover-open`, `::backdrop`, `@media`) too. */
 const cssOf = (element: Element): string => {
-  const { css } = styleCache.extract()
+  const { css } = getStyleCache().extract()
   return Array.from(element.classList)
     .flatMap((name) => css.match(new RegExp(String.raw`[^{}]*\.${name}[^{}]*\{[^}]*\}`, 'g')) ?? [])
     .join('')
@@ -214,7 +214,7 @@ describe('Drawer', () => {
 
     it('hides the panel where the browser cannot, instead of covering the page', () => {
       mountDrawer()
-      const { css } = styleCache.extract()
+      const { css } = getStyleCache().extract()
       const name = Array.from(panel().classList).find((entry) =>
         css.includes(`${entry}{display:none;}`)
       )

@@ -1,6 +1,6 @@
 import { h } from 'vue'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
-import { styleCache } from '../engine'
+import { getStyleCache } from '../engine'
 import { mountComponent, rulesOf } from '../testing/css'
 import { View } from '../View'
 import { Grid } from './Grid'
@@ -24,7 +24,7 @@ describe('Grid', () => {
   it('lays out the columns of the theme by breakpoint for `layout`', () => {
     const grid = mountComponent(Grid, { layout: true }).find('div')
     expect(grid.attributes('layout')).toBeUndefined()
-    const { css } = styleCache.extract()
+    const { css } = getStyleCache().extract()
     const own = Array.from(grid.element.classList).filter((name) => css.includes(`.${name}`))
     expect(
       own.some((name) => /@media[^{]*\{[^@]*repeat\(8/.test(css.slice(css.indexOf(name) - 200)))

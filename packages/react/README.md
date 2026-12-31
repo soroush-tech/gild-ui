@@ -93,11 +93,11 @@ import { apply, at } from '@gild-ui/react'
 
 `withStyle` and `withTheme` are the class-component twins of `useStyle` and `useTheme`: `withStyle(sheet)` hands a class the entries of a sheet as `styles`. See [Styling and overriding](./docs/style.md).
 
-`Global` is on the root. The raw engine primitives for building your own global styles - `globalStyles`, and the SSR-only `CacheProvider`/`styleCache` pairing - live at `/engine`, with `configure`, which the app calls once, in its setup module (`configure({ serverTheme: themes.light })`, [docs](./docs/engine.md)):
+`Global` is on the root. The raw engine primitives for building your own global styles - `globalStyles`, and the SSR-only `CacheProvider`/`getStyleCache()` pairing - live at `/engine`, with `configure`, which the app calls once, in its setup module (`configure({ serverTheme: themes.light })`, [docs](./docs/engine.md)):
 
 ```ts
 import { Global } from '@gild-ui/react'
-import { configure, globalStyles, CacheProvider, styleCache } from '@gild-ui/react/engine'
+import { configure, globalStyles, CacheProvider, getStyleCache } from '@gild-ui/react/engine'
 ```
 
 `Global` (a function in its `styles` is given `StyleTheme`, as every style function is) applies app-wide CSS and should render inside `ThemeProvider` so it resolves against the active theme. `globalStyles(theme)` is the base reset this package owns - box-sizing, margin/table resets, the page's font on `html` from `theme.fonts.body`, and theme-driven body colors - compose it into your own `Global` styles array alongside your app's own concerns (webfont loading, and anything else app-specific stay entirely app policy; a font of your own on `body`, or on `html` in a `Global` after it, wins).
@@ -110,13 +110,13 @@ design tool's palette, a source writer) - lives at its own subpath and loads in 
 import { catalog } from '@gild-ui/react/catalog'
 ```
 
-Server rendering with critical CSS (a Vike or other static or server renderer) is a separate, opt-in concern - that's what `CacheProvider` and its paired `styleCache` instance are for. Give `CacheProvider` the `styleCache` (the cache the library's own engine writes to, so there is one cache on the page), render, then read the CSS of the page from the same cache with `styleServer` from `@gild-ui/react/server`: `extractCriticalToChunks(html)` and `constructStyleTagsFromChunks(chunks)` give the `<style data-umber>` tags to put in the head ([docs](./docs/server.md)). Next.js App Router apps collect the styles with `StyleRegistry` from `@gild-ui/next` instead, which also works under a strict nonce policy ([docs](./docs/next.md), and `docs/consumer/setup.md`).
+Server rendering with critical CSS (a Vike or other static or server renderer) is a separate, opt-in concern - that's what `CacheProvider` and its paired `getStyleCache()` are for. Give `CacheProvider` the cache `getStyleCache()` returns (the cache the engine writes to, so there is one cache on the page; `styleCache`, deprecated, is removed in 0.6), render, then read the CSS of the page from the same cache with `styleServer` from `@gild-ui/react/server`: `extractCriticalToChunks(html)` and `constructStyleTagsFromChunks(chunks)` give the `<style data-umber>` tags to put in the head ([docs](./docs/server.md)). Next.js App Router apps collect the styles with `StyleRegistry` from `@gild-ui/next` instead, which also works under a strict nonce policy ([docs](./docs/next.md), and `docs/consumer/setup.md`).
 
 Right to left is opt-in: `configure({ serverTheme, plugins: [rtl()] })` (`rtl` and `dir` are exported by `@gild-ui/react/engine`) has every class hold both directions, the page picks by the `dir` attribute of `<html>`, and `Direction` (`@gild-ui/react/Direction`) keeps an area in its own direction ([docs](./docs/engine.md#right-to-left)).
 
 The input memo is opt-in: `configure({ serverTheme, hasInputMemo: true })` has a styled component keep the class its style functions gave for the props they read and the theme, and skip them for the same props. Gild UI's own style functions depend on their props and the theme alone; a component of the app's whose functions read anything else turns it off for itself, `styled(tag, { inputMemo: false })` ([docs](./docs/engine.md#configure)).
 
-The style memo is on: `styleCache` remembers the class of a style by its contents and skips compiling the same contents again, which changes no class or rule. `configure({ serverTheme, hasStyleMemo: false })` turns it off, on `styleCache` or on the `cache` given ([docs](./docs/engine.md#configure)).
+The style memo is on: the library's cache remembers the class of a style by its contents and skips compiling the same contents again, which changes no class or rule. `configure({ serverTheme, hasStyleMemo: false })` turns it off, on the library's cache or on the `cache` given ([docs](./docs/engine.md#configure)).
 
 The cache key and class prefix is `gild`, in every app; it is not an option. Server-rendered style elements carry `data-umber="gild ..."`, and the live element in the browser is `<style data-style="gild">`.
 
@@ -124,7 +124,7 @@ Motion is `@gild-ui/react/motion`: `keyframes` with `animation()` for a loop or 
 
 The compiler writes the static CSS of the app's own styled components to CSS files in `vite build`: `gild()` of [`@gild-ui/vite-react`](../vite-react) in `vite.config.ts` and `compiled()` of `@gild-ui/vite-react/runtime` in the plugins of `configure`. It is a package of its own, so an app that does not build with Vite installs no Vite ([docs](../vite-react/README.md)). A Next.js app built with Turbopack wraps its config in `withGild` of `@gild-ui/next/config` and takes `compiled()` from `@gild-ui/next/runtime` ([docs](./docs/next.md#compile-styles-at-build-time)).
 
-The engine packages are regular dependencies of this package, not peers, on purpose: an app installs nothing extra to render the components, and has no version to keep in step. An app never imports an engine package: what it needs of the engine is exported from this package (`StyleSheet`, `setNonceSource`, `styleCache`, `styleServer`, and motion from `/motion`), the compiler from `@gild-ui/vite-react`, and the registry of the Next.js App Router, `StyleRegistry`, and its compiler, `withGild`, from `@gild-ui/next`.
+The engine packages are regular dependencies of this package, not peers, on purpose: an app installs nothing extra to render the components, and has no version to keep in step. An app never imports an engine package: what it needs of the engine is exported from this package (`StyleSheet`, `setNonceSource`, `getStyleCache`, `styleServer`, and motion from `/motion`), the compiler from `@gild-ui/vite-react`, and the registry of the Next.js App Router, `StyleRegistry`, and its compiler, `withGild`, from `@gild-ui/next`.
 
 ---
 

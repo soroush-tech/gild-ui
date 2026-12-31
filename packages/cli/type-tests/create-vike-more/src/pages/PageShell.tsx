@@ -1,5 +1,5 @@
 import { StrictMode } from 'react'
-import { CacheProvider, styleCache } from '@gild-ui/react/engine'
+import { CacheProvider, getStyleCache } from '@gild-ui/react/engine'
 import { Provider as StoreProvider } from 'react-redux'
 import type { PageContext } from 'vike/types'
 import { store } from '../state/store'
@@ -14,7 +14,7 @@ export function PageShell({ pageContext }: { readonly pageContext: PageContext }
   const { Layout } = config
   return (
     <StrictMode>
-      <CacheProvider value={styleCache}>
+      <CacheProvider value={getStyleCache()}>
         <StoreProvider store={store}>
           <PageContextProvider pageContext={pageContext}>
             {Layout ? (

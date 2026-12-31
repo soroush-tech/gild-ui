@@ -145,7 +145,7 @@ describe('planVikeVueRenderer', () => {
     expect(manual).toHaveLength(4)
     expect(manual[0]).toContain('pages/+Layout.vue is not the standard shape')
     expect(manual[1]).toContain("pages/+headHtmlEnd.ts is the app's own")
-    expect(manual[1]).toContain('extractPageStyles(styleCache')
+    expect(manual[1]).toContain('extractPageStyles(getStyleCache()')
     expect(manual[2]).toContain("pages/+onCreateApp.ts is the app's own")
     expect(manual[2]).toContain("import { installPlugins } from '../theme/plugins'")
     expect(manual[3]).toContain('This app streams its pages')

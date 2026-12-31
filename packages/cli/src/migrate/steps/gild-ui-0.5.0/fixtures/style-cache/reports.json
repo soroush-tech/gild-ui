@@ -21,6 +21,12 @@
     "step": "gild-ui-0.5.0",
     "path": "src/vueServer.ts",
     "line": 8,
+    "id": "CACHE-002"
+  },
+  {
+    "step": "gild-ui-0.5.0",
+    "path": "src/vueServer.ts",
+    "line": 8,
     "id": "CACHE-001"
   }
 ]

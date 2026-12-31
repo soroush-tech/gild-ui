@@ -1,6 +1,6 @@
 import { StyleSheet } from '..'
 import { h, nextTick, ref } from 'vue'
-import { styleCache } from '../engine'
+import { getStyleCache } from '../engine'
 import { mountComponent, mountThemed, rulesOf, written } from '../testing/css'
 import { LinearProgress } from '.'
 
@@ -29,7 +29,7 @@ describe('LinearProgress', () => {
   // The steps of the animation an element runs, as the engine wrote them: each offset and its declarations.
   const stepsOf = (element: Element) => {
     const name = /animation-name:(keyframes-\w+)/.exec(rulesOf(element))![1]
-    const { css } = styleCache.extract()
+    const { css } = getStyleCache().extract()
     const body = new RegExp(String.raw`@keyframes ${name}\{((?:[^{}]*\{[^}]*\})*)\}`).exec(css)![1]
     return Object.fromEntries(
       [...body.matchAll(/([\d.]+%)\{([^}]*)\}/g)].map(([, offset, step]) => [offset, step])

@@ -1,7 +1,7 @@
 import { h } from 'vue'
 import { createTheme, darkTheme } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
-import { styleCache } from '../engine'
+import { getStyleCache } from '../engine'
 import { mountComponent, mountThemed, rulesOf } from '../testing/css'
 import { Table } from './Table'
 import { TableBody } from './TableBody'
@@ -138,7 +138,7 @@ describe('TableRow', () => {
       color: 'secondary',
     }).find('tr')
     expect(rulesOf(row.element)).toContain('background-color:var(--gild-palette-secondary-dark)')
-    const { css } = styleCache.extract()
+    const { css } = getStyleCache().extract()
     const hovered = Array.from(row.element.classList).some((name) =>
       css.includes(`.${name}:hover{background-color:var(--gild-palette-secondary-light)`)
     )

@@ -1038,6 +1038,7 @@
         "dir",
         "extractPageStyles",
         "fallback",
+        "getStyleCache",
         "globalStyles",
         "keep",
         "rtl",

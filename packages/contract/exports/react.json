@@ -901,6 +901,7 @@
         "defineTheme",
         "dir",
         "fallback",
+        "getStyleCache",
         "globalStyles",
         "keep",
         "rtl",

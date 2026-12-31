@@ -78,6 +78,7 @@ interface Fixture {
 const FIXTURES: Fixture[] = [
   { name: 'family', chain: ['gild-ui-0.5.0'] },
   { name: 'style-cache', chain: ['gild-ui-0.5.0'] },
+  { name: 'get-style-cache', chain: ['gild-ui-0.5.0'] },
   { name: 'from-0.3', chain: ['gild-ui-0.4.0', 'gild-ui-0.5.0'] },
 ]
 

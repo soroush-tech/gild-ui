@@ -8,7 +8,7 @@ import { styleServer } from '@gild-ui/react/server'
 
 ## `styleServer`
 
-The extraction of the cache of the configured engine ([`configure`](./engine.md), `styleCache` by default). It reads the cache and changes nothing, so one instance serves every request, also at the same time. Importing the entry uses nothing: the instance is made on the first call, so the app's `setup()` has run by then.
+The extraction of the cache of the configured engine ([`configure`](./engine.md), `getStyleCache()`; the library's own by default). It reads the cache and changes nothing, so one instance serves every request, also at the same time. Importing the entry uses nothing: the instance is made on the first call, so the app's `setup()` has run by then.
 
 | Function                               | Gives                                                                                         |
 | -------------------------------------- | --------------------------------------------------------------------------------------------- |
@@ -17,15 +17,15 @@ The extraction of the cache of the configured engine ([`configure`](./engine.md)
 | `extractCritical(html)`                | The same CSS in one piece, with the ids it covers.                                            |
 | `renderStylesToString(html)`           | `html` with the style elements put first: after its `<head>` when it has one.                 |
 
-Render the page under `<CacheProvider value={styleCache}>` first, then extract:
+Render the page under `<CacheProvider value={getStyleCache()}>` first, then extract:
 
 ```tsx
 import { renderToString } from 'react-dom/server'
-import { CacheProvider, styleCache } from '@gild-ui/react/engine'
+import { CacheProvider, getStyleCache } from '@gild-ui/react/engine'
 import { styleServer } from '@gild-ui/react/server'
 
 const html = renderToString(
-  <CacheProvider value={styleCache}>
+  <CacheProvider value={getStyleCache()}>
     <App />
   </CacheProvider>
 )

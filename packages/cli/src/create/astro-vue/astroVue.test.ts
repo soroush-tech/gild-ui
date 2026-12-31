@@ -45,7 +45,7 @@ describe('the Astro + Vue starter', () => {
 
   it('puts the styles of each page in its head, and the plugins on each Vue app', () => {
     const files = createFiles()
-    expect(files.get('src/middleware.ts')).toContain('extractPageStyles(styleCache, html).tag')
+    expect(files.get('src/middleware.ts')).toContain('extractPageStyles(getStyleCache(), html).tag')
     expect(files.get('astro.config.mjs')).toContain("vue({ appEntrypoint: '/src/vueApp' })")
     expect(files.get('src/vueApp.ts')).toContain('installPlugins(app)')
     expect(files.get('src/components/Header.vue')).toContain('<Providers>\n    <Bar />')

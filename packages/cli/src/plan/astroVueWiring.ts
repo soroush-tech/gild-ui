@@ -34,7 +34,7 @@ export default function installAppPlugins(app${isTypeScript ? ': App' : ''}) {
 
 /** The middleware that puts the styles each page uses in its head. */
 export const MIDDLEWARE_SOURCE = `import { defineMiddleware } from 'astro:middleware'
-import { extractPageStyles, styleCache } from '${VUE_PACKAGE}/engine'
+import { extractPageStyles, getStyleCache } from '${VUE_PACKAGE}/engine'
 
 /**
  * Puts the styles each page uses in its head, from the HTML its Vue parts rendered, so it is drawn
@@ -45,7 +45,7 @@ export const onRequest = defineMiddleware(async (_context, next) => {
   const response = await next()
   if (!response.headers.get('content-type')?.includes('text/html')) return response
   const html = await response.text()
-  const styles = extractPageStyles(styleCache, html).tag
+  const styles = extractPageStyles(getStyleCache(), html).tag
   return new Response(html.replace('</head>', \`\${styles}</head>\`), response)
 })
 `

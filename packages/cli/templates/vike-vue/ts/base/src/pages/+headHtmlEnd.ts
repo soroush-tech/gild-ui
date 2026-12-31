@@ -1,5 +1,5 @@
 import { themeScript } from '@gild-ui/vue/ThemeScript'
-import { extractPageStyles, styleCache } from '@gild-ui/vue/engine'
+import { extractPageStyles, getStyleCache } from '@gild-ui/vue/engine'
 import type { PageContextServer } from 'vike/types'
 
 // The script that puts the theme the visitor chose on <html> before the page is painted: the HTML
@@ -13,5 +13,5 @@ const script = `<script>${themeScript({ names: ['light', 'dark'], defaultTheme: 
  */
 export default function headHtmlEnd(pageContext: PageContextServer): string {
   const html = pageContext.pageHtmlString ?? ''
-  return script + extractPageStyles(styleCache, html, { context: pageContext.ssrContext }).tag
+  return script + extractPageStyles(getStyleCache(), html, { context: pageContext.ssrContext }).tag
 }

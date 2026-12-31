@@ -55,7 +55,7 @@ export function createVueHeadHtmlEndSource(scheme: Scheme, isTypeScript: boolean
     ? 'headHtmlEnd(pageContext: PageContextServer): string'
     : 'headHtmlEnd(pageContext)'
   return `import { themeScript } from '${VUE_PACKAGE}/ThemeScript'
-import { extractPageStyles, styleCache } from '${VUE_PACKAGE}/engine'
+import { extractPageStyles, getStyleCache } from '${VUE_PACKAGE}/engine'
 ${isTypeScript ? "import type { PageContextServer } from 'vike/types'\n" : ''}
 // The script that puts the theme the visitor chose on <html> before the page is painted.
 ${createThemeScriptLine(scheme)}
@@ -67,7 +67,7 @@ ${createThemeScriptLine(scheme)}
  */
 export default function ${signature} {
   const html = pageContext.pageHtmlString ?? ''
-  return script + extractPageStyles(styleCache, html, { context: pageContext.ssrContext }).tag
+  return script + extractPageStyles(getStyleCache(), html, { context: pageContext.ssrContext }).tag
 }
 `
 }
@@ -222,10 +222,10 @@ ${createOnCreateAppSource(plugins, app.isTypeScript)}`
       `${head} is the app's own, so init leaves it as it is. Add the theme script and the styles the page uses to what it returns:
 
 import { themeScript } from '${VUE_PACKAGE}/ThemeScript'
-import { extractPageStyles, styleCache } from '${VUE_PACKAGE}/engine'
+import { extractPageStyles, getStyleCache } from '${VUE_PACKAGE}/engine'
 
 ${createThemeScriptLine(app.scheme)}
-script + extractPageStyles(styleCache, pageContext.pageHtmlString ?? '', { context: pageContext.ssrContext }).tag`
+script + extractPageStyles(getStyleCache(), pageContext.pageHtmlString ?? '', { context: pageContext.ssrContext }).tag`
     )
   }
 
