@@ -37,7 +37,7 @@ function findSetting(
   files: readonly string[],
   folder: string,
   name: string,
-  extension = String.raw`[cm]?[jt]sx?`
+  extension = '[cm]?[jt]sx?'
 ): string | undefined {
   const pattern = new RegExp(String.raw`^\+${name}\.${extension}$`)
   return files.find(

@@ -386,6 +386,21 @@ function applyAndInstall(
   return 0
 }
 
+/** The package init installs: the hybrid one for a hybrid app, Vue's for a Vue app, else React's. */
+function findAppPackage(packageJson: PackageJson, isHybrid: boolean): string {
+  if (isHybrid) return HYBRID_PACKAGE
+  return isVueApp(packageJson) ? VUE_PACKAGE : APP_PACKAGE
+}
+
+/** The version init installs: this release's, or the one `tag` names, read through `readVersions`. */
+async function resolveRelease(
+  tag: string | undefined,
+  readVersions: ReadVersions
+): Promise<{ version: string } | { refusal: string }> {
+  if (tag === undefined) return { version: APP_PACKAGE_VERSION }
+  return resolveTag(tag, 'init', readVersions)
+}
+
 /**
  * Sets up Gild UI in the app in `io.cwd`: checks, plans, shows the plan, and applies it
  * only after a yes. It installs `@gild-ui/react` and `@gild-ui/core`; `designSystem` is
@@ -409,7 +424,7 @@ export async function runInit(
   const { root, packageJson, folder } = app
   if (folder) io.write(`This is a workspace's root: init sets up the app in ${folder}.\n\n`)
   const isHybrid = isHybridApp(packageJson)
-  const appPackage = isHybrid ? HYBRID_PACKAGE : isVueApp(packageJson) ? VUE_PACKAGE : APP_PACKAGE
+  const appPackage = findAppPackage(packageJson, isHybrid)
   const reactRange = isHybrid ? HYBRID_REACT_RANGE : designSystem.peerDependencies!.react
   const frameworkFiles = isFrameworkApp(packageJson) ? listAppFiles(root) : undefined
   const nextFiles = isNextApp(packageJson) ? frameworkFiles : undefined
@@ -418,10 +433,7 @@ export async function runInit(
     io.write(`${refusal}\n`)
     return 1
   }
-  const release =
-    options.tag === undefined
-      ? { version: APP_PACKAGE_VERSION }
-      : await resolveTag(options.tag, 'init', readVersions)
+  const release = await resolveRelease(options.tag, readVersions)
   if ('refusal' in release) {
     io.write(`${release.refusal}\n`)
     return 1

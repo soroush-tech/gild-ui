@@ -34,7 +34,7 @@ describe('planAstroVue', () => {
     expect(manual).toEqual([])
     const js = planAstroVue(createApp({}, false), config, PATHS)
     expect(js.creates.map(({ path }) => path)).toEqual(['src/vueApp.js', 'src/middleware.js'])
-    expect(js.creates[0].content).toContain('export default (app) => {')
+    expect(js.creates[0].content).toContain('export default function installAppPlugins(app) {')
   })
 
   it("keeps the app's own files, and prints the lines for a config it cannot edit or find", () => {

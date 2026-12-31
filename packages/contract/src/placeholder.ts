@@ -1,6 +1,6 @@
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 
 /**
  * The logic of `pnpm placeholder <name>` (`scripts/placeholder.mjs`). A new package's first version on
@@ -70,6 +70,22 @@ export const publishArgs = (dir: string, otp: string): string[] => [
   '--otp',
   otp,
 ]
+
+/**
+ * The npm of the Node.js at `execPath` (the one that runs the script), found next to it and never
+ * through PATH: `node_modules/npm` beside node.exe on Windows, `../lib/node_modules/npm` elsewhere.
+ * The path of its `npm-cli.js`, or `undefined` when neither place holds it (`exists` checks a path).
+ */
+export const findNpmCli = (
+  execPath: string,
+  exists: (path: string) => boolean
+): string | undefined => {
+  const nodeDir = dirname(execPath)
+  return [
+    join(nodeDir, 'node_modules', 'npm', 'bin', 'npm-cli.js'),
+    join(nodeDir, '..', 'lib', 'node_modules', 'npm', 'bin', 'npm-cli.js'),
+  ].find((path) => exists(path))
+}
 
 /** The files of the placeholder of `name`, by file name: its manifest, its README and the license. */
 export const placeholderFiles = (name: string, license: string): Record<string, string> => {

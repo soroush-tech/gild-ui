@@ -155,22 +155,25 @@ function findThemeFile(root: string, files: readonly string[], name: string): st
     .sort((a, b) => a.length - b.length)[0]
 }
 
+/** The code folder of an app with no theme of init: `src/`, React Router's `app/`, or its root. */
+function findFallbackFolder(root: string, packageJson: PackageJson): string {
+  if (existsSync(join(root, 'src'))) return 'src/'
+  return isReactRouterApp(packageJson) ? 'app/' : ''
+}
+
 /** What add reads of the app for `library`. */
 function collectFacts(library: Library, { root, packageJson }: App): AddFacts {
   const files = listAppFiles(root)
   const ui = getAppUi(packageJson)
   // A Vue app takes a library's plugin in init's plugins module, not in Providers.
   const providersPath = findThemeFile(root, files, ui === 'vue' ? 'plugins' : 'Providers')
-  const fallbackFolder = existsSync(join(root, 'src'))
-    ? 'src/'
-    : isReactRouterApp(packageJson)
-      ? 'app/'
-      : ''
   return {
     library,
     ui,
     isTypeScript: existsSync(join(root, 'tsconfig.json')),
-    codeFolder: providersPath ? findCodeFolder(providersPath) : fallbackFolder,
+    codeFolder: providersPath
+      ? findCodeFolder(providersPath)
+      : findFallbackFolder(root, packageJson),
     providersPath,
     packageJson,
     packageManager: detectPackageManager(root, packageJson),
@@ -271,8 +274,34 @@ async function add(options: AddOptions, io: Io, fileSystem: FileSystem): Promise
   const isPreviewOnly = options.isDryRun || (!canAsk && !options.isConfirmed)
   if (!(await isApproved(options, isPreviewOnly, io))) return planned
 
+  const applied = applyAndInstall(
+    plan,
+    planned,
+    { root: app.root, isJson: options.isJson },
+    io,
+    fileSystem
+  )
+  if (applied.error) return applied
+  const steps = plan.manual.map((step) => `  - ${step}`).join('\n')
+  const leftToYou = plan.manual.length > 0 ? `\nStill left to you:\n${steps}\n` : ''
+  const nextLines = next.map((line) => `  - ${line}\n`).join('')
+  io.write(`\nDone: ${title} is added.\n${leftToYou}\nNext:\n${nextLines}`)
+  return applied
+}
+
+/**
+ * Applies the plan in the app at `root` and runs its install: the report of the run, with the error
+ * when either fails (the changes taken back, when they could be).
+ */
+function applyAndInstall(
+  plan: Plan,
+  planned: AddReport,
+  { root, isJson }: { root: string; isJson: boolean | undefined },
+  io: Io,
+  fileSystem: FileSystem
+): AddReport {
   try {
-    applyPlans([plan], app.root, fileSystem, 'add')
+    applyPlans([plan], root, fileSystem, 'add')
   } catch (error) {
     const { message, isUndone } = error as ApplyError
     const outcome = isUndone
@@ -286,7 +315,7 @@ async function add(options: AddOptions, io: Io, fileSystem: FileSystem): Promise
   if (plan.install) {
     const { command, args, env } = plan.install
     io.write(`\nInstalling with ${command}:\n`)
-    const result = io.run(command, args, { cwd: app.root, env, showOutput: !options.isJson })
+    const result = io.run(command, args, { cwd: root, env, showOutput: !isJson })
     if (result.status !== 0) {
       io.write(
         `\nThe install failed. The files are written; install the packages yourself:\n  ${planned.install}\n`
@@ -295,10 +324,5 @@ async function add(options: AddOptions, io: Io, fileSystem: FileSystem): Promise
     }
     applied.installed = true
   }
-  const steps = plan.manual.map((step) => `  - ${step}`).join('\n')
-  const leftToYou = plan.manual.length > 0 ? `\nStill left to you:\n${steps}\n` : ''
-  io.write(
-    `\nDone: ${title} is added.\n${leftToYou}\nNext:\n${next.map((line) => `  - ${line}\n`).join('')}`
-  )
   return applied
 }

@@ -321,6 +321,16 @@ function planNextInit(facts: InitFacts, next: NextFacts): Plan {
   return plan
 }
 
+/**
+ * Why init leaves the file that renders the document (`kind`, at `path`) to the developer: there is
+ * none, or it is not the standard shape.
+ */
+function describeUneditedDocument(path: string, isFound: boolean, kind: string): string {
+  return isFound
+    ? `${path} is not the standard shape (one <html>, and one <body> that holds the page), so init leaves it as it is.`
+    : `init found no ${kind} (${path}).`
+}
+
 /** Plans the root layout's edit, or the lines to add by hand when init cannot make it. */
 function planNextLayout(
   plan: Plan,
@@ -343,10 +353,7 @@ function planNextLayout(
   const late = setup && layout !== undefined && describeLateSetup(path, source, setup)
   if (late) plan.manual.push(late)
   if (after === undefined) {
-    const found =
-      layout === undefined
-        ? `init found no root layout (${path}).`
-        : `${path} is not the standard shape (one <html>, and one <body> that holds the page), so init leaves it as it is.`
+    const found = describeUneditedDocument(path, layout !== undefined, 'root layout')
     const setupLines = setup ? `import '${setup}'\n` : ''
     plan.manual.push(
       `${found} In the root layout${setup ? ', the import of the setup module first' : ''}:
@@ -496,6 +503,25 @@ function planVikeVueInit(facts: InitFacts, vike: VikeFacts): Plan {
 }
 
 /**
+ * The Astro config as the setup's wiring leaves it, and that edit of `plan`, which then holds both
+ * changes: `config` is `undefined` when the app has none.
+ */
+function readAstroConfig(
+  plan: Plan,
+  facts: InitFacts,
+  files: readonly string[]
+): {
+  config: { path: string; source: string } | undefined
+  configEdit: Plan['edits'][number] | undefined
+} {
+  const configPath = files.find((path) => /^astro\.config\.[cm]?[jt]s$/.test(path))
+  if (configPath === undefined) return { config: undefined, configEdit: undefined }
+  const configEdit = plan.edits.find((edit) => edit.path === configPath)
+  const source = configEdit?.after ?? facts.readFile(configPath)!
+  return { config: { path: configPath, source }, configEdit }
+}
+
+/**
  * Sets up an Astro app whose parts are Vue components: the Vue theme files in `src/theme`, `setup()`
  * in an integration of `astro.config`, the app's entry of Vue (its plugins on each Vue app) and the
  * middleware that puts each page's styles in its head. Each part renders inside the providers by
@@ -511,13 +537,7 @@ function planAstroVueInit(facts: InitFacts, astro: FrameworkFacts): Plan {
       plan.edits.push(...wiring.edits)
       plan.manual.push(...wiring.manual.map(({ text }) => text))
     }
-    const configPath = astro.files.find((path) => /^astro\.config\.[cm]?[jt]s$/.test(path))
-    // The config as the setup's wiring leaves it: its edit holds both changes.
-    const configEdit = plan.edits.find((edit) => edit.path === configPath)
-    const config =
-      configPath === undefined
-        ? undefined
-        : { path: configPath, source: configEdit?.after ?? facts.readFile(configPath)! }
+    const { config, configEdit } = readAstroConfig(plan, facts, astro.files)
     const vue = planAstroVue({ ...facts, files: astro.files }, config, paths)
     plan.creates.push(...vue.creates)
     for (const edit of vue.edits) {
@@ -605,10 +625,7 @@ function planReactRouterRoot(
   const late = setup && root !== undefined && describeLateSetup(path, source, setup)
   if (late) plan.manual.push(late)
   if (after === undefined) {
-    const found =
-      root === undefined
-        ? `init found no root route (${path}).`
-        : `${path} is not the standard shape (one <html>, and one <body> that holds the page), so init leaves it as it is.`
+    const found = describeUneditedDocument(path, root !== undefined, 'root route')
     const setupLines = setup ? `import '${setup}'\n` : ''
     plan.manual.push(
       `${found} In the root route, whose Layout renders the document${setup ? ', the import of the setup module first' : ''}:

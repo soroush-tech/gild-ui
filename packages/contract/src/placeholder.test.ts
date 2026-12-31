@@ -1,8 +1,9 @@
-import { readdirSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
+  findNpmCli,
   isValidName,
   nextSteps,
   parseArgs,
@@ -78,6 +79,33 @@ describe('publishArgs', () => {
       '--otp',
       '123456',
     ])
+  })
+})
+
+describe('findNpmCli', () => {
+  const windows = join('C:', 'nodejs', 'node.exe')
+  const unix = join('/usr', 'local', 'bin', 'node')
+  const besideNode = join('C:', 'nodejs', 'node_modules', 'npm', 'bin', 'npm-cli.js')
+  const inLib = join('/usr', 'local', 'lib', 'node_modules', 'npm', 'bin', 'npm-cli.js')
+  const holding =
+    (...paths: string[]) =>
+    (path: string) =>
+      paths.includes(path)
+
+  it('finds npm beside node, as Windows installs it', () => {
+    expect(findNpmCli(windows, holding(besideNode))).toBe(besideNode)
+  })
+
+  it('finds npm in the lib folder next to the bin of node, as other systems install it', () => {
+    expect(findNpmCli(unix, holding(inLib))).toBe(inLib)
+  })
+
+  it('finds none when npm is in neither place', () => {
+    expect(findNpmCli(unix, holding())).toBeUndefined()
+  })
+
+  it('finds the npm of the Node.js that runs it', () => {
+    expect(findNpmCli(process.execPath, existsSync)).toMatch(/npm-cli\.js$/)
   })
 })
 

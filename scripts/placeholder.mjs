@@ -9,10 +9,11 @@
 // runs that command itself and removes the folder once npm accepts it. The logic, and its tests, are
 // packages/contract/src/placeholder.ts.
 import { spawnSync } from 'node:child_process'
-import { readFileSync, rmSync } from 'node:fs'
+import { existsSync, readFileSync, rmSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
+  findNpmCli,
   nextSteps,
   parseArgs,
   publishArgs,
@@ -31,10 +32,16 @@ const dir = writePlaceholder(parsed.name, license)
 if (parsed.otp === undefined) {
   console.log(nextSteps(parsed.name, dir).join('\n'))
 } else {
-  // npm on Windows is npm.cmd, which only a shell runs.
-  const run = spawnSync('npm', publishArgs(dir, parsed.otp), {
+  // The npm of this Node.js, run by it: no command is looked up through PATH, and no shell is needed
+  // for the npm.cmd of Windows.
+  const npmCli = findNpmCli(process.execPath, existsSync)
+  if (npmCli === undefined) {
+    console.error(`\nThere is no npm next to ${process.execPath}: the folder is kept.\n`)
+    console.error(nextSteps(parsed.name, dir).join('\n'))
+    process.exit(1)
+  }
+  const run = spawnSync(process.execPath, [npmCli, ...publishArgs(dir, parsed.otp)], {
     stdio: 'inherit',
-    shell: process.platform === 'win32',
   })
   if (run.status !== 0) {
     console.error(`\nThe publish failed: the folder is kept.\n`)

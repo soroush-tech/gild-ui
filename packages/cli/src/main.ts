@@ -221,6 +221,9 @@ const readLibraries = (names: string | undefined) =>
     .map((name) => name.trim())
     .filter(Boolean)
 
+/** The UIs, as the names an option's value is checked against. */
+const UI_NAMES: readonly string[] = UIS
+
 /** The options whose values are checked. */
 interface OptionValues {
   scheme?: string
@@ -242,8 +245,7 @@ function findValueRefusal(
     return `--scheme is light or dark, not ${scheme}.`
   }
   if (ts && js) return '--ts and --js do not go together: give one.'
-  if (ui !== undefined && !UIS.some((name) => name === ui))
-    return `--ui is ${UIS.join(' or ')}, not ${ui}.`
+  if (ui !== undefined && !UI_NAMES.includes(ui)) return `--ui is ${UIS.join(' or ')}, not ${ui}.`
   const unknownLibrary = libraries?.find((name) => !LIBRARY_NAMES.includes(name as Library))
   if (unknownLibrary !== undefined) {
     return `--with takes ${LIBRARY_NAMES.join(', ')}, not ${unknownLibrary}.`

@@ -14,7 +14,7 @@ const { defineField, errors, handleSubmit } = useForm({
   validationSchema: {
     name: (value: string) => value.trim() !== '' || 'Your name, please.',
     email: (value: string) =>
-      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) || 'An email address, please.',
+      /^[^\s@]+@[^\s@][^\s@.]*\.[^\s@]+$/.test(value) || 'An email address, please.',
   },
 })
 const [name] = defineField('name')

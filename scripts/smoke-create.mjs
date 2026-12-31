@@ -133,7 +133,7 @@ const STYLE_KEY = 'gild'
 const VUE_STYLES = `<style data-style="${STYLE_KEY}" data-options="[^"]*">[^<]*`
 /** The element that holds the base styles, by framework. */
 function baseStylesPattern() {
-  if (isVue) return new RegExp(`${VUE_STYLES}\\bbody\\{`)
+  if (isVue) return new RegExp(String.raw`${VUE_STYLES}\bbody\{`)
   if (isAstro || isReactRouterInit) {
     return new RegExp(`<style data-precedence="${STYLE_KEY}" data-href="[^"]*${STYLE_KEY}-global-`)
   }
@@ -141,13 +141,17 @@ function baseStylesPattern() {
   return new RegExp(`<style data-umber="${STYLE_KEY}-global `)
 }
 const BASE_STYLES = baseStylesPattern()
-const COMPONENT_STYLES = isVue
-  ? new RegExp(`${VUE_STYLES}\\.${STYLE_KEY}-(?!root-|global-)[A-Za-z0-9]`)
-  : isAstro || isNext || isReactRouterInit
-    ? new RegExp(
-        `<style data-precedence="${STYLE_KEY}" data-href="[^"]*${STYLE_KEY}-(?!root-|global-)[^" ]`
-      )
-    : new RegExp(`<style data-umber="${STYLE_KEY} [^"]`)
+/** The element that holds the components' classes, by framework. */
+function componentStylesPattern() {
+  if (isVue) return new RegExp(String.raw`${VUE_STYLES}\.${STYLE_KEY}-(?!root-|global-)[A-Za-z0-9]`)
+  if (isAstro || isNext || isReactRouterInit) {
+    return new RegExp(
+      `<style data-precedence="${STYLE_KEY}" data-href="[^"]*${STYLE_KEY}-(?!root-|global-)[^" ]`
+    )
+  }
+  return new RegExp(`<style data-umber="${STYLE_KEY} [^"]`)
+}
+const COMPONENT_STYLES = componentStylesPattern()
 
 // ThemeScript, in the head of a page rendered ahead, puts the stored theme on <html>.
 const THEME_SCRIPT = /<script[^>]*>[^<]*localStorage/
@@ -309,6 +313,32 @@ function readSampleData(appDir) {
 }
 
 /**
+ * Waits until the `server` it started answers at `base` - asking every half second, up to 60 times,
+ * while it runs - and returns its address and how to stop it. `name` is the server, as an error
+ * names it.
+ */
+async function waitForServer(server, base, name) {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      await fetch(base)
+      break
+    } catch (error) {
+      if (attempt === 60 || server.exitCode !== null) {
+        server.kill()
+        throw new Error(`${name} did not answer: ${error}`, { cause: error })
+      }
+      await new Promise((resolve) => setTimeout(resolve, 500))
+    }
+  }
+  const stop = () =>
+    new Promise((resolve) => {
+      server.once('exit', resolve)
+      server.kill()
+    })
+  return { base, stop }
+}
+
+/**
  * Starts the server an SSR build wrote, as `npm start` does, on a free port, and waits until it
  * answers.
  */
@@ -323,27 +353,7 @@ async function startBuiltServer(appDir) {
     env: { ...process.env, NODE_ENV: 'production', HOST: 'localhost', PORT: String(port) },
     stdio: 'inherit',
   })
-  const base = `http://localhost:${port}/`
-  // Asks every half second, up to 60 times, until the server answers or exits.
-  const waitForAnswer = async (attempt) => {
-    try {
-      await fetch(base)
-    } catch (error) {
-      if (attempt === 60 || server.exitCode !== null) {
-        server.kill()
-        throw new Error(`The server of the build did not answer: ${error}`)
-      }
-      await new Promise((resolve) => setTimeout(resolve, 500))
-      await waitForAnswer(attempt + 1)
-    }
-  }
-  await waitForAnswer(0)
-  const stop = () =>
-    new Promise((resolve) => {
-      server.once('exit', resolve)
-      server.kill()
-    })
-  return { base, stop }
+  return waitForServer(server, `http://localhost:${port}/`, 'The server of the build')
 }
 
 /** Checks `/`: its page and styles in the HTML, or an SPA's empty shell and its script. */
@@ -357,43 +367,52 @@ function checkHome(home) {
   check(BASE_STYLES.test(home.html), "/ carries the page's base styles")
   check(COMPONENT_STYLES.test(home.html), "/ carries its components' styles")
   check(home.html.includes(`>${APP}</h2>`), "/ has the starter's heading")
+  checkHomeParts(home)
+  if (render === 'ssg') check(!home.html.includes('<script'), '/ ships no script')
+}
+
+/** Checks the counter and the greeting of `/`, as each framework renders them. */
+function checkHomeParts(home) {
   const hasGreeting = /tanstack-query|swr|msw/.test(libraries)
-  if (isAstro && isVue) {
+  if (isAstro && !isVue) {
+    checkAstroIslands(home, hasGreeting)
+    return
+  }
+  if (render !== 'ssg') checkCounter(home)
+  if (hasGreeting) {
+    check(
+      home.html.includes('Asking the API for a greeting'),
+      '/ has the greeting, which the browser asks the API for'
+    )
+  }
+}
+
+/** Checks the counter of `/`, at 0 in the HTML of a page that is not prerendered as static. */
+function checkCounter(home) {
+  if (isAstro) {
     // Astro + Vue renders its home page as one island, its counter and greeting in it.
-    if (render !== 'ssg') {
-      check(
-        /<astro-island[^>]*component-url="[^"]*\/Home\./.test(home.html),
-        '/ hydrates its home page as an island'
-      )
-      check(home.html.includes('Count: 0'), '/ has its counter, at 0')
-    }
-    if (hasGreeting) {
-      check(
-        home.html.includes('Asking the API for a greeting'),
-        '/ has the greeting, which the browser asks the API for'
-      )
-    }
-  } else if (isAstro) {
-    // Astro's counter and greeting are islands that render in the browser only: the HTML holds
-    // where each one goes.
-    const island = (name) =>
-      new RegExp(String.raw`<astro-island[^>]*component-url="[^"]*/${name}\.`)
-    if (render !== 'ssg') {
-      check(home.html.includes('<astro-island'), "/ hydrates its parts as Astro's islands")
-      check(island('Counter').test(home.html), '/ has the island of its counter')
-    }
-    if (hasGreeting) check(island('Greeting').test(home.html), '/ has the island of its greeting')
+    check(
+      /<astro-island[^>]*component-url="[^"]*\/Home\./.test(home.html),
+      '/ hydrates its home page as an island'
+    )
+    check(home.html.includes('Count: 0'), '/ has its counter, at 0')
   } else {
     // React's server HTML puts a comment between the text and the number.
-    if (render !== 'ssg') check(/Count: (<!-- -->)?0/.test(home.html), '/ has its counter, at 0')
-    if (hasGreeting) {
-      check(
-        home.html.includes('Asking the API for a greeting'),
-        '/ has the greeting, which the browser asks the API for'
-      )
-    }
+    check(/Count: (<!-- -->)?0/.test(home.html), '/ has its counter, at 0')
   }
-  if (render === 'ssg') check(!home.html.includes('<script'), '/ ships no script')
+}
+
+/**
+ * Checks the islands of the counter and the greeting of an Astro app of React's `/`: they render in
+ * the browser only, so the HTML holds where each one goes.
+ */
+function checkAstroIslands(home, hasGreeting) {
+  const island = (name) => new RegExp(String.raw`<astro-island[^>]*component-url="[^"]*/${name}\.`)
+  if (render !== 'ssg') {
+    check(home.html.includes('<astro-island'), "/ hydrates its parts as Astro's islands")
+    check(island('Counter').test(home.html), '/ has the island of its counter')
+  }
+  if (hasGreeting) check(island('Greeting').test(home.html), '/ has the island of its greeting')
 }
 
 /**
@@ -467,7 +486,8 @@ const loadTimeNote = <p {...apply(loadTimeStyles.note)}>${LOAD_TIME_NOTE}</p>
 function addLoadTimeStyles(path, after) {
   const source = readFileSync(path, 'utf8')
   if (!source.includes(after)) throw new Error(`${path} has no ${after}`)
-  writeFileSync(path, `${LOAD_TIME_STYLES}${source.replace(after, `${after}\n{loadTimeNote}`)}`)
+  const withNote = source.replace(after, `${after}\n{loadTimeNote}`)
+  writeFileSync(path, `${LOAD_TIME_STYLES}${withNote}`)
 }
 
 // A test of the React Router app that starts it as index.html does: main imports every page, and
@@ -535,6 +555,12 @@ async function smokeCreate(cli, tarballs, designSystem) {
   // Every app has its own tests, which must pass in the app they were written into.
   run(pm, ['run', 'test'], rootDir)
   run(pm, ['run', 'build'], rootDir)
+  checkBuild(appDir)
+  await checkServedPages(appDir)
+}
+
+/** Checks what the build of the app wrote: its server, the SPA's shell or the prerendered pages. */
+function checkBuild(appDir) {
   console.log('\nChecking the build:')
   if (isServer) {
     check(existsSync(join(appDir, SERVER_ENTRY)), `the build wrote the server, ${SERVER_ENTRY}`)
@@ -558,7 +584,6 @@ async function smokeCreate(cli, tarballs, designSystem) {
       "the build ships msw's worker"
     )
   }
-  await checkServedPages(appDir)
 }
 
 // The app `init` runs on, by framework: its fixture, what init writes into it, the text of its home
@@ -681,25 +706,7 @@ async function startInitServer(appDir) {
     env: { ...process.env, NODE_ENV: 'production', PORT: String(port) },
     stdio: 'inherit',
   })
-  const base = `http://localhost:${port}/`
-  for (let attempt = 0; ; attempt += 1) {
-    try {
-      await fetch(base)
-      break
-    } catch (error) {
-      if (attempt === 60 || server.exitCode !== null) {
-        server.kill()
-        throw new Error(`react-router-serve did not answer: ${error}`)
-      }
-      await new Promise((resolve) => setTimeout(resolve, 500))
-    }
-  }
-  const stop = () =>
-    new Promise((resolve) => {
-      server.once('exit', resolve)
-      server.kill()
-    })
-  return { base, stop }
+  return waitForServer(server, `http://localhost:${port}/`, 'react-router-serve')
 }
 
 // What `add` writes in each app of INIT_APPS, by library: the files the smoke rows check.
@@ -743,27 +750,13 @@ async function smokeAdd(cli, io, app, library) {
 }
 
 /**
- * Runs `init` with the built cli on a copy of the app a framework's own tool writes, installing the
- * packed packages, then typechecks, builds and serves it, and runs `init` again, which must change
- * nothing.
+ * The cli's io for the app at `appDir`: init adds Gild UI at its released version, so an install of
+ * it takes the packed packages instead, and the overrides point the packages they depend on at theirs.
  */
-async function smokeInit(cli, tarballs, designSystem) {
-  const app = INIT_APPS[framework]
-  const appDir = join(workDir, APP)
-  cpSync(join(repoRoot, 'packages/cli/fixtures', app.fixture), appDir, { recursive: true })
-  // The app is pnpm's when its package.json says so: it has no lockfile yet.
-  if (pm === 'pnpm') {
-    writeJson(join(appDir, 'package.json'), {
-      ...readJson(join(appDir, 'package.json')),
-      packageManager: 'pnpm@10.13.1',
-    })
-  }
-  const nodeIo = cli.createNodeIo({ cwd: appDir })
+function createInitIo(nodeIo, appDir, tarballs) {
   const toSpec = (name) => `${name}@file:${tarballs[name].replaceAll('\\', '/')}`
-  const io = {
+  return {
     ...nodeIo,
-    // init adds Gild UI at its released version: the packed packages take its place, and the
-    // overrides point the packages they depend on at theirs.
     run: (command, args, options) => {
       const added = args.map((arg) => /^(@gild-ui\/[^@]+)@/.exec(arg)?.[1])
       // add installs a library from npm: only an install of Gild UI takes the packed packages.
@@ -786,25 +779,30 @@ async function smokeInit(cli, tarballs, designSystem) {
       return nodeIo.run(command, args, options)
     },
   }
+}
+
+/**
+ * Runs `init` with the built cli on a copy of the app a framework's own tool writes, installing the
+ * packed packages, then typechecks, builds and serves it, and runs `init` again, which must change
+ * nothing.
+ */
+async function smokeInit(cli, tarballs, designSystem) {
+  const app = INIT_APPS[framework]
+  const appDir = join(workDir, APP)
+  cpSync(join(repoRoot, 'packages/cli/fixtures', app.fixture), appDir, { recursive: true })
+  // The app is pnpm's when its package.json says so: it has no lockfile yet.
+  if (pm === 'pnpm') {
+    writeJson(join(appDir, 'package.json'), {
+      ...readJson(join(appDir, 'package.json')),
+      packageManager: 'pnpm@10.13.1',
+    })
+  }
+  const io = createInitIo(cli.createNodeIo({ cwd: appDir }), appDir, tarballs)
   console.log(`\n$ init --yes   (with ${pm}, in a copy of fixtures/${app.fixture})`)
   const code = await cli.default(['init', '--yes'], io, designSystem)
   if (code !== 0) throw new Error(`init exited with ${code}`)
 
-  console.log('\nChecking what init wrote:')
-  for (const file of app.written) {
-    check(existsSync(join(appDir, file)), `init wrote ${file}`)
-  }
-  const manifest = readJson(join(appDir, 'package.json'))
-  check(APP_PACKAGE in manifest.dependencies, `the app depends on ${APP_PACKAGE}`)
-  if (isNext) {
-    const layout = readFileSync(join(appDir, 'app/layout.tsx'), 'utf8')
-    check(layout.includes('<StyleRegistry>'), 'init put the style registry in the root layout')
-    check(NEXT_PACKAGE in manifest.dependencies, `the app depends on ${NEXT_PACKAGE}`)
-  }
-  if (framework === 'react-router') {
-    const root = readFileSync(join(appDir, 'app/root.tsx'), 'utf8')
-    check(root.includes('<Providers>'), 'init put the providers in the root route')
-  }
+  checkInitWrote(appDir, app)
 
   console.log('\n$ init --yes, again')
   let againOutput = ''
@@ -836,6 +834,30 @@ async function smokeInit(cli, tarballs, designSystem) {
       `the build prerendered ${prerenderedFile('/')}`
     )
   }
+  await checkInitPages(appDir, app)
+}
+
+/** Checks what init wrote into the app (`app`, of INIT_APPS): its files, its dependencies and edits. */
+function checkInitWrote(appDir, app) {
+  console.log('\nChecking what init wrote:')
+  for (const file of app.written) {
+    check(existsSync(join(appDir, file)), `init wrote ${file}`)
+  }
+  const manifest = readJson(join(appDir, 'package.json'))
+  check(APP_PACKAGE in manifest.dependencies, `the app depends on ${APP_PACKAGE}`)
+  if (isNext) {
+    const layout = readFileSync(join(appDir, 'app/layout.tsx'), 'utf8')
+    check(layout.includes('<StyleRegistry>'), 'init put the style registry in the root layout')
+    check(NEXT_PACKAGE in manifest.dependencies, `the app depends on ${NEXT_PACKAGE}`)
+  }
+  if (framework === 'react-router') {
+    const root = readFileSync(join(appDir, 'app/root.tsx'), 'utf8')
+    check(root.includes('<Providers>'), 'init put the providers in the root route')
+  }
+}
+
+/** Serves the build of the app init set up (`app`, of INIT_APPS), and checks its home page. */
+async function checkInitPages(appDir, app) {
   const { base, stop } = await startInitServer(appDir)
   try {
     console.log(`\nChecking the pages ${base} serves:`)

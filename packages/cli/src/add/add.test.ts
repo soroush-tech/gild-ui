@@ -318,6 +318,17 @@ describe('add on a client-rendered Vite app', () => {
     expect((await add(root, { name: 'tanstack-query' })).code).toBe(2)
     expect(existsSync(join(root, 'app/data/queryClient.js'))).toBe(true)
   })
+
+  it('puts the code of an app with a src folder and no Providers in src', async () => {
+    const root = createTestApp({
+      'package.json': JSON.stringify({
+        dependencies: { '@gild-ui/react': '^0.4.0', '@tanstack/react-query': '^5.0.0' },
+      }),
+      'src/main.js': '',
+    })
+    expect((await add(root, { name: 'tanstack-query' })).code).toBe(2)
+    expect(existsSync(join(root, 'src/data/queryClient.js'))).toBe(true)
+  })
 })
 
 describe('add on a Vue app init set up', () => {

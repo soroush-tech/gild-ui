@@ -61,19 +61,19 @@ import Providers from "../theme/Providers.vue";
 
   it('leaves any other shape as it is', () => {
     // Two templates at the start of a line, none, or a close before the open.
-    expect(wrapVueLayout('<template>\n</template>\n<template>\n</template>', 'p', true)).toBe(
-      undefined
-    )
+    expect(
+      wrapVueLayout('<template>\n</template>\n<template>\n</template>', 'p', true)
+    ).toBeUndefined()
     expect(wrapVueLayout('<div />', 'p', true)).toBeUndefined()
     expect(wrapVueLayout('</template>\n<template>', 'p', true)).toBeUndefined()
     // A script that is not setup, two setups, or one never closed.
     const template = '<template>\n  <slot />\n</template>\n'
-    expect(wrapVueLayout(`${template}<script>\nexport default {}\n</script>`, 'p', true)).toBe(
-      undefined
-    )
+    expect(
+      wrapVueLayout(`${template}<script>\nexport default {}\n</script>`, 'p', true)
+    ).toBeUndefined()
     const setup = '<script setup>\n</script>\n'
     expect(wrapVueLayout(`${template}${setup}${setup}`, 'p', true)).toBeUndefined()
-    expect(wrapVueLayout(`${template}<script setup>\nimport a from 'a'`, 'p', true)).toBe(undefined)
+    expect(wrapVueLayout(`${template}<script setup>\nimport a from 'a'`, 'p', true)).toBeUndefined()
   })
 })
 

@@ -124,6 +124,23 @@ function planInstall(facts: AddFacts): InstallCommand | undefined {
 }
 
 /**
+ * Why add leaves the module at `providersPath` to the developer: `missing` when there is none, its
+ * shape when it is init's, or the module of the library when that is not the one add writes.
+ */
+function describeUneditable(
+  {
+    providersPath,
+    modulePath,
+    isModuleOurs,
+  }: { providersPath: string | undefined; modulePath: string | undefined; isModuleOurs: boolean },
+  missing: string
+): string {
+  if (providersPath === undefined) return missing
+  if (isModuleOurs) return `${providersPath} is not the standard shape, so add leaves it as it is.`
+  return `${modulePath} is not the file add writes, so add leaves ${providersPath} as it is.`
+}
+
+/**
  * Plans the provider in Providers: an edit of init's, in its standard shape, or the lines to add by
  * hand. Nothing when Providers have it already.
  */
@@ -146,12 +163,10 @@ function planProvider(
     plan.edits.push({ path: providersPath!, before: source!, after })
     return
   }
-  const why =
-    providersPath === undefined
-      ? 'add found no Providers of init (theme/Providers) to edit.'
-      : isModuleOurs
-        ? `${providersPath} is not the standard shape, so add leaves it as it is.`
-        : `${modulePath} is not the file add writes, so add leaves ${providersPath} as it is.`
+  const why = describeUneditable(
+    { providersPath, modulePath, isModuleOurs },
+    'add found no Providers of init (theme/Providers) to edit.'
+  )
   plan.manual.push(
     `${why} Where the app renders its tree inside the providers:
 
@@ -187,12 +202,10 @@ function planPlugin(
     plan.edits.push({ path: providersPath!, before: source!, after })
     return
   }
-  const why =
-    providersPath === undefined
-      ? 'add found no plugins module of init (theme/plugins) to edit.'
-      : isModuleOurs
-        ? `${providersPath} is not the standard shape, so add leaves it as it is.`
-        : `${modulePath} is not the file add writes, so add leaves ${providersPath} as it is.`
+  const why = describeUneditable(
+    { providersPath, modulePath, isModuleOurs },
+    'add found no plugins module of init (theme/plugins) to edit.'
+  )
   const imports = getVuePluginImports(plugin, specifier).join('\n')
   plan.manual.push(
     `${why} Where the app creates its Vue app (createApp, or the hook of its framework that is given it):

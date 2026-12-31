@@ -58,9 +58,9 @@ describe('describeLateSetup', () => {
   })
 
   it('says nothing of a file that imports it first, or not at all', () => {
-    expect(describeLateSetup('a.ts', "import './setup'\nimport a from 'a'\n", './setup')).toBe(
-      undefined
-    )
+    expect(
+      describeLateSetup('a.ts', "import './setup'\nimport a from 'a'\n", './setup')
+    ).toBeUndefined()
     expect(describeLateSetup('a.ts', "import a from 'a'\n", './setup')).toBeUndefined()
   })
 })

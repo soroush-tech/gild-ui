@@ -61,28 +61,21 @@ function findRoot(app: VueSpaApp, entry: string, source: string): string | undef
   return path && app.files.includes(path) ? path : undefined
 }
 
-/**
- * Plans the entry of a Vue app rendered in the browser, given the paths of init's theme files: the
- * setup module (`setupPath`, when init wrote it) imported first and `installPlugins` in the entry,
- * and `<Providers>` in the root component's template, or the lines to add.
- */
-export function planVueSpaEntry(
-  app: VueSpaApp,
-  paths: VueThemePaths & { setupPath: string | undefined }
-): VueSpaWiring {
-  const wiring: VueSpaWiring = { edits: [], manual: [] }
-  const entries = findEntries(app)
-  const providersLines = (root: string) =>
-    `import Providers from '${toImportSpecifier(root, paths.providersPath, '')}.vue'\n\n<template><Providers>...</Providers></template>`
-  if (entries.length !== 1) {
-    const found =
-      entries.length === 0
-        ? 'init found no file that calls createApp( of vue.'
-        : `init found more than one file that calls createApp( (${entries.join(', ')}) and edits none.`
-    const setup = paths.setupPath ? `import '<path to ${paths.setupPath}>'\n` : ''
-    const first = paths.setupPath ? ' the import of the setup module first, and' : ''
-    wiring.manual.push(
-      `${found} In the file that creates the app,${first} the app's plugins on the app it creates:
+type EntryPaths = VueThemePaths & { setupPath: string | undefined }
+
+/** The lines that put a root component's template (`root`) inside the providers. */
+const getProvidersLines = (root: string, providersPath: string) =>
+  `import Providers from '${toImportSpecifier(root, providersPath, '')}.vue'\n\n<template><Providers>...</Providers></template>`
+
+/** The lines to add by hand when the app has no one file that creates the app (`entries`). */
+function describeNoEntry(entries: readonly string[], paths: EntryPaths): string {
+  const found =
+    entries.length === 0
+      ? 'init found no file that calls createApp( of vue.'
+      : `init found more than one file that calls createApp( (${entries.join(', ')}) and edits none.`
+  const setup = paths.setupPath ? `import '<path to ${paths.setupPath}>'\n` : ''
+  const first = paths.setupPath ? ' the import of the setup module first, and' : ''
+  return `${found} In the file that creates the app,${first} the app's plugins on the app it creates:
 
 ${setup}import { installPlugins } from '<path to ${paths.pluginsPath}>'
 
@@ -91,11 +84,10 @@ installPlugins(createApp(App)).mount('#app')
 and render what the root component's template holds inside the providers:
 
 import Providers from '<path to ${paths.providersPath}>'`
-    )
-    return wiring
-  }
-  const [entry] = entries
-  const source = app.readFile(entry)!
+}
+
+/** Plans the entry's edit (`source`, at `entry`): the setup module first and `installPlugins`, or the lines to add. */
+function planEntry(wiring: VueSpaWiring, entry: string, source: string, paths: EntryPaths): void {
   const style = readExtensionStyle(source)
   const plugins = toImportSpecifier(entry, paths.pluginsPath, style)
   const setup = paths.setupPath && toImportSpecifier(entry, paths.setupPath, style)
@@ -113,24 +105,50 @@ import Providers from '<path to ${paths.providersPath}>'`
   } else if (after !== source) {
     wiring.edits.push({ path: entry, before: source, after })
   }
+}
 
+/** Plans `<Providers>` in the template of the root component the entry (`source`, at `entry`) creates the app with. */
+function planRootProviders(
+  wiring: VueSpaWiring,
+  app: VueSpaApp,
+  { entry, source }: { entry: string; source: string },
+  providersPath: string
+): void {
   const root = findRoot(app, entry, source)
   if (root === undefined) {
     wiring.manual.push(
-      `init found no root component of the app (the .vue file ${entry} gives createApp). Render what its template holds inside the providers:\n\n${providersLines('src/App.vue')}`
+      `init found no root component of the app (the .vue file ${entry} gives createApp). Render what its template holds inside the providers:\n\n${getProvidersLines('src/App.vue', providersPath)}`
     )
-    return wiring
+    return
   }
   const rootSource = app.readFile(root)!
-  const providers = `${toImportSpecifier(root, paths.providersPath, '')}.vue`
-  if (rootSource.includes(providers)) return wiring
+  const providers = `${toImportSpecifier(root, providersPath, '')}.vue`
+  if (rootSource.includes(providers)) return
   const wrapped = wrapVueLayout(rootSource, providers, app.isTypeScript)
   if (wrapped === undefined) {
     wiring.manual.push(
-      `${root} is not the standard shape (one <template>, and a <script setup> or no script), so init leaves it as it is. Render what its template holds inside the providers:\n\n${providersLines(root)}`
+      `${root} is not the standard shape (one <template>, and a <script setup> or no script), so init leaves it as it is. Render what its template holds inside the providers:\n\n${getProvidersLines(root, providersPath)}`
     )
   } else {
     wiring.edits.push({ path: root, before: rootSource, after: wrapped })
   }
+}
+
+/**
+ * Plans the entry of a Vue app rendered in the browser, given the paths of init's theme files: the
+ * setup module (`setupPath`, when init wrote it) imported first and `installPlugins` in the entry,
+ * and `<Providers>` in the root component's template, or the lines to add.
+ */
+export function planVueSpaEntry(app: VueSpaApp, paths: EntryPaths): VueSpaWiring {
+  const wiring: VueSpaWiring = { edits: [], manual: [] }
+  const entries = findEntries(app)
+  if (entries.length !== 1) {
+    wiring.manual.push(describeNoEntry(entries, paths))
+    return wiring
+  }
+  const [entry] = entries
+  const source = app.readFile(entry)!
+  planEntry(wiring, entry, source, paths)
+  planRootProviders(wiring, app, { entry, source }, paths.providersPath)
   return wiring
 }

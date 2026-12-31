@@ -10,13 +10,11 @@ defineProps({ to: { type: String, required: true } })
 </script>
 
 <!--
-  Gild UI's Link to a page of the app: a click moves to it with no reload, as the router's own
-  RouterLink does, and a click that opens a new tab still does.
+  Gild UI's Link to a page of the app, rendered as the router's own RouterLink: a click or Enter
+  moves to it with no reload, and a click that opens a new tab still does.
 -->
 <template>
-  <Route v-slot="{ href, navigate }" :to="to" custom>
-    <Link :href="href" @click="navigate">
-      <slot />
-    </Link>
-  </Route>
+  <Link :as="Route" :to="to">
+    <slot />
+  </Link>
 </template>

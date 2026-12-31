@@ -26,7 +26,7 @@ export function createVueAppSource(plugins: string, isTypeScript: boolean): stri
 
 // @astrojs/vue runs this on each Vue app it creates - one for each Vue part of a page - so each
 // gets the app's plugins: https://docs.astro.build/en/guides/integrations-guide/vue/#appentrypoint
-export default (app${isTypeScript ? ': App' : ''}) => {
+export default function installAppPlugins(app${isTypeScript ? ': App' : ''}) {
   installPlugins(app)
 }
 `
@@ -85,8 +85,11 @@ export function planAstroVue(
   }
   const edited = config && addAppEntrypoint(config.source)
   if (edited === undefined) {
+    const reason = config
+      ? `${config.path} is not the standard shape (one vue() with no options)`
+      : 'init found no astro.config'
     wiring.manual.push(
-      `${config ? `${config.path} is not the standard shape (one vue() with no options)` : 'init found no astro.config'}, so init leaves it as it is. Give the Vue integration the app's entry, which installs its plugins on each Vue app: vue({ appEntrypoint: '${ENTRYPOINT}' })`
+      `${reason}, so init leaves it as it is. Give the Vue integration the app's entry, which installs its plugins on each Vue app: vue({ appEntrypoint: '${ENTRYPOINT}' })`
     )
   } else if (edited !== config!.source) {
     wiring.edits.push({ path: config!.path, before: config!.source, after: edited })

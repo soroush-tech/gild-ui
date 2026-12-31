@@ -321,9 +321,9 @@ describe('the files of a Vue app', () => {
       "import { createPinia } from 'pinia'",
     ])
     // Not init's, or with two returns: left as it is.
-    expect(addVuePlugin('export function installPlugins(app) {\n  return app\n}', PINIA, '')).toBe(
-      undefined
-    )
+    expect(
+      addVuePlugin('export function installPlugins(app) {\n  return app\n}', PINIA, '')
+    ).toBeUndefined()
     const twice = `${MARKER}\nfunction a(app) {\n  return app\n}\nfunction b(app) {\n  return app\n}`
     expect(addVuePlugin(twice, PINIA, '')).toBeUndefined()
   })
