@@ -349,3 +349,13 @@ jobs:
     # A called workflow sees only the secrets its caller hands it: without this, the deploy job's
     # CLOUDFLARE_* secrets of the cd-design environment are empty there.
     secrets: inherit
+
+  # The MCP server serves the docs of the packages, baked into its bundle, so it deploys after the
+  # same stable run, from main alone (cd-mcp.yml).
+  mcp:
+    needs: publish
+    if: inputs.channel == 'stable' && github.ref == 'refs/heads/main' && needs.publish.result == 'success'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/cd-mcp.yml
+    secrets: inherit

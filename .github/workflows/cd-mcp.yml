@@ -2,9 +2,11 @@
 # CI never runs this workflow, so no job here could prove anything about it.
 name: CD · MCP (Cloudflare)
 
-# Deploys the MCP server to mcp.gild-ui.soroush.design. Manual only, like the npm publish:
-# the content bundle is baked at build time, so a deploy is a deliberate act of
-# publishing whatever main currently documents.
+# Deploys the MCP server to mcp.gild-ui.soroush.design. Its content bundle is baked at build time
+# from the docs of the packages, so it deploys after a stable release, as the docs do: CD ·
+# Packages calls it once a stable run from main has published (decided 2026-12-31, after the
+# server, deployed by hand only, still served the 0.2.2 build at 0.4.0). It can also be started by
+# hand from main, to deploy it again.
 #
 # Cloudflare has no OIDC federation for Workers deploys (npm publishing does - see
 # cd-packages.yml), so the Workers deploys hold the only long-lived secret in the pipeline. This job
@@ -15,6 +17,7 @@ name: CD · MCP (Cloudflare)
 # deploys is set on that environment.
 
 on:
+  workflow_call:
   workflow_dispatch:
 
 concurrency:
