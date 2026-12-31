@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type ComponentType } from 'react'
+import { useState } from 'react'
 import { styled } from '@gild-ui/react-core/style/styled'
 import {
   imageShouldForwardProp,
@@ -17,7 +17,7 @@ const StyledImg = styled('img', {
   label: 'image',
   shouldForwardProp: imageShouldForwardProp,
   systemProps: imageSystemProps,
-})() as ComponentType<Omit<ImageProps, 'onError'> & { onError?: () => void }>
+})<ImageProps>()
 
 export function Image({ src, srcSet, fallback, alt, onError, ...rest }: Readonly<ImageProps>) {
   const given = { src, srcSet, fallback }

@@ -11,4 +11,4 @@ const GridRoot = styled(View, {
   systemProps: gridSystemProps,
 })<GridProps>(gridStyles)
 
-export const Grid = GridRoot as StrictStyled<typeof GridRoot>
+export const Grid: StrictStyled<typeof GridRoot> = GridRoot

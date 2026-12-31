@@ -83,8 +83,8 @@ interface SurfaceProps {
   borderRadius?: keyof Theme['radii']
 }
 
-const surfaceColor = (theme: StyleTheme, bg: SurfaceProps['bg']) =>
-  get(theme, `background.${bg ?? 'modal'}`) as string
+const surfaceColor = (theme: StyleTheme, bg: SurfaceProps['bg']): string =>
+  get(theme, `background.${bg ?? 'modal'}`)
 
 // The surface, a press of which closes it: hidden until it is laid out and placed.
 const TooltipSurface = styled('button', {

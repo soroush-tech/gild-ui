@@ -1,4 +1,3 @@
-import { type ComponentType, type ElementType } from 'react'
 import { styled } from '@gild-ui/react-core/style/styled'
 import { useTheme } from '@gild-ui/react-core/styleEngine'
 import {
@@ -16,7 +15,7 @@ const StyledIcon = styled('svg', {
   label: 'icon',
   shouldForwardProp: iconShouldForwardProp,
   systemProps: iconSystemProps,
-})(iconStyles) as ComponentType<Omit<IconProps, 'name'> & { as?: ElementType }>
+})<Omit<IconProps, 'name'>>(iconStyles)
 
 export function Icon({ name, color, size, style, className, ...rest }: Readonly<IconProps>) {
   const theme = useTheme()

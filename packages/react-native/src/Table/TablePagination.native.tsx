@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react'
+import type { ViewProps } from 'react-native'
 import { at, state } from '@umber-style/react-native'
 import { styled } from '@gild-ui/react-core/style/styled'
 import {
@@ -43,15 +44,15 @@ const Toolbar = styled('div', { label: 'TablePaginationToolbar' })(
   })
 )
 
-const RowsPerPage = styled('button', { label: 'TablePaginationRowsPerPage' })(
-  ({ theme }: { theme: StyleTheme }) => ({
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.space[0.5],
-    ...at(state('pressed'), { opacity: 0.75 }),
-    ...at(state('disabled'), { opacity: 0.5 }),
-  })
-) as ComponentType<Record<string, unknown>>
+const RowsPerPage = styled('button', { label: 'TablePaginationRowsPerPage' })<
+  Pick<ViewProps, 'accessibilityValue'>
+>(({ theme }: { theme: StyleTheme }) => ({
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: theme.space[0.5],
+  ...at(state('pressed'), { opacity: 0.75 }),
+  ...at(state('disabled'), { opacity: 0.5 }),
+}))
 
 /**
  * A `TableCell`-based pagination control for `TableFooter > TableRow`. Controlled only - the consumer

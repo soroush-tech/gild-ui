@@ -253,7 +253,7 @@ export const tabsOverflowButtonStyles = [
       outlineStyle: 'none',
       color: theme.text.primary,
     },
-  })) as SharedStyleFunction<StyleTheme, TabsOverflowButtonStyleProps>,
+  })) satisfies SharedStyleFunction<StyleTheme, TabsOverflowButtonStyleProps>,
 ] as const
 
 /** What a closable tab's close button in the menu reads. */
@@ -281,5 +281,5 @@ export const tabsOverflowCloseStyles = [
       ...onState('pressed', { backgroundColor: wash }),
       web: { appearance: 'none', borderStyle: 'none', color: theme.text.secondary },
     }
-  }) as SharedStyleFunction<StyleTheme, TabsOverflowCloseStyleProps>,
+  }) satisfies SharedStyleFunction<StyleTheme, TabsOverflowCloseStyleProps>,
 ] as const

@@ -10,7 +10,7 @@ export type StateName = 'hovered' | 'pressed' | 'focused' | 'disabled'
  * platform's part, with `at(state(...))` there.
  */
 export const onState = (name: StateName, style: SharedProperties): SharedStyleObject =>
-  at(state(name), style as Parameters<typeof at>[1]) as SharedStyleObject
+  at(state(name), style)
 
 /**
  * Names the states a root's function styles read, in an object style: a phone keeps the hover and the

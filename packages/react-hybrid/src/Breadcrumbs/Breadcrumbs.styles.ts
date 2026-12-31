@@ -37,7 +37,7 @@ export const breadcrumbsSeparatorStyles: SharedStyleFunction<StyleTheme, object>
   userSelect: 'none',
   marginInlineStart: theme.space[1],
   marginInlineEnd: theme.space[1],
-  web: { '& svg': { transform: dir({ rtl: 'scaleX(-1)' }) as unknown as string } },
+  web: { '& svg': { transform: dir({ rtl: 'scaleX(-1)' }) } },
 })
 
 /** The button's look at rest: a small raised pill, apart from the links, of no look of a button's own. */

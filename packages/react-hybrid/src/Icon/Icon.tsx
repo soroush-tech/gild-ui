@@ -1,6 +1,5 @@
 'use client'
 
-import type { ComponentType } from 'react'
 import { camelCased, iconData } from '@gild-ui/shared/icons/icons'
 import {
   iconColor,
@@ -23,7 +22,7 @@ const IconRoot = styled(BaseSvg, {
   label: 'icon',
   shouldForwardProp: iconShouldForwardProp,
   systemProps: systemParsers(iconSystemProps),
-})(iconStyles) as ComponentType<Record<string, unknown>>
+})<Omit<IconProps, 'name' | 'style'>>(iconStyles)
 
 /**
  * A themeable icon from the registry: an `svg` on the web, the drawing library's on a phone, hidden

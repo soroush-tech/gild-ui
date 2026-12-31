@@ -71,7 +71,7 @@ const TabRoot = styled('div', {
 }: Styled<Look>) => {
   const main = theme.palette[color].main
   let border = 'transparent'
-  if (isSelected && variant === 'boxed') border = alpha(main, 0.35) as string
+  if (isSelected && variant === 'boxed') border = alpha(main, 0.35)
   if (isSelected && variant === 'enclosed' && hasDivider) border = main
   return {
     flexDirection: 'row' as const,

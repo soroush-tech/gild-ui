@@ -1,43 +1,49 @@
-import { useEffect, useRef, type ComponentType, type KeyboardEvent, type MouseEvent } from 'react'
-import { styled, type WebStyleObject } from '@umber-style/react'
+import { useEffect, useRef, type KeyboardEvent, type MouseEvent } from 'react'
 import { selectionInputStyles } from '@gild-ui/shared/styles/selectionControl'
 import { isSwitchToggleKey } from '@gild-ui/shared/styles/Switch'
-import { themeStyles } from '../style/styled'
+import type { SharedStyleFunction, StyleTheme } from '../engine/styleEngine'
+import { styled, themeStyles } from '../style/styled'
 import type { ControlRootComponent, ControlRootProps } from './ControlRoot.types'
 
-type Props = Record<string, unknown>
+/** What an element of the control reads: the key of `theme.components` whose looks it takes. */
+type SlotStyleProps = { themeName?: string }
 
-/** The looks of `theme.components[themeName].styleOverrides[slot]`, for an element of the control. */
+/**
+ * The looks of `theme.components[themeName].styleOverrides[slot]`, for an element of the control, as
+ * `styled` gives a root of `name` its looks.
+ */
 const slotStyles =
-  (slot: string) =>
-  (props: Props): WebStyleObject | null =>
+  (slot: string): SharedStyleFunction<StyleTheme, SlotStyleProps> =>
+  (props) =>
     typeof props.themeName === 'string'
-      ? (themeStyles(props.themeName, slot, undefined)(props) as WebStyleObject)
+      ? themeStyles(props.themeName, slot, undefined)(props)
       : null
 
 // The native input of a control: in the markup for the form, the keyboard and the screen reader, and
 // not seen. It takes a `style` of a sheet and a class, and the theme's looks of the slot `input`, as
-// the slot `input` of a component does.
-const Input = styled('input', { label: 'ControlInput' })(
-  selectionInputStyles,
+// the slot `input` of a component does. A tag, which only the web has: a phone loads the `.native` file.
+const Input = styled('input', { label: 'ControlInput' })<SlotStyleProps>(
+  { web: selectionInputStyles },
   slotStyles('input')
-) as ComponentType<Props>
+)
 
 // A name for the screen reader alone, in the label: not seen, and taking no room.
-const HiddenText = styled('span', { label: 'ControlText' })(
+const HiddenText = styled('span', { label: 'ControlText' })<SlotStyleProps>(
   {
-    position: 'absolute',
-    width: 1,
-    height: 1,
-    margin: -1,
-    padding: 0,
-    borderWidth: 0,
-    overflow: 'hidden',
-    clip: 'rect(0 0 0 0)',
-    whiteSpace: 'nowrap',
+    web: {
+      position: 'absolute',
+      width: 1,
+      height: 1,
+      margin: -1,
+      padding: 0,
+      borderWidth: 0,
+      overflow: 'hidden',
+      clip: 'rect(0 0 0 0)',
+      whiteSpace: 'nowrap',
+    },
   },
   slotStyles('text')
-) as ComponentType<Props>
+)
 
 /**
  * A control of the web: a `<label>` around a native input no one sees, which holds the state (`checked`

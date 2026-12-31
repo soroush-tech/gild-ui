@@ -43,9 +43,9 @@ const rowColor = ({
   color,
   textColor,
   disabled,
-}: Omit<Look, 'theme'> & { theme: Pick<Theme, 'palette' | 'text'> }) => {
-  if (disabled) return get(theme, 'text.disabled') as string
-  return textColor ? (get(theme, `text.${textColor}`) as string) : theme.palette[color].main
+}: Omit<Look, 'theme'> & { theme: Pick<Theme, 'palette' | 'text'> }): string => {
+  if (disabled) return get(theme, 'text.disabled')
+  return textColor ? get(theme, `text.${textColor}`) : theme.palette[color].main
 }
 
 const MenuItemRoot = styled('button', {
@@ -302,7 +302,7 @@ export function MenuItem({
       <LabelSlot {...mergeOverrides(slotProps?.label)}>{textOf(children, tone, size)}</LabelSlot>
       {shortcut != null && (
         <ShortcutSlot {...mergeOverrides(slotProps?.shortcut)} aria-hidden>
-          {textOf(shortcut, get(theme, 'text.secondary') as string, size)}
+          {textOf(shortcut, get(theme, 'text.secondary'), size)}
         </ShortcutSlot>
       )}
       {hasSubmenu && (

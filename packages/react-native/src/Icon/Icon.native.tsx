@@ -1,4 +1,4 @@
-import { createElement, useContext, type ComponentType } from 'react'
+import { createElement, useContext } from 'react'
 import { layout, space } from '@soroush.tech/styled-system'
 import { mergeOverrides } from '../platform/overrides'
 import { styled } from '@gild-ui/react-core/style/styled'
@@ -20,7 +20,7 @@ const IconRoot = styled('div', {
   label: 'icon',
   shouldForwardProp: iconShouldForwardProp,
   systemProps: [layout, space],
-})({}) as ComponentType<Record<string, unknown>>
+})<Omit<IconProps, 'name' | 'style'>>({})
 
 export function Icon({ name, color, size, style, className, ...rest }: Readonly<IconProps>) {
   const theme = useTheme()

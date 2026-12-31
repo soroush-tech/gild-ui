@@ -18,6 +18,7 @@ import type { RangeInputOrientation } from '@gild-ui/shared/props/RangeInput'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
 import { ariaAttributesOf, resolveRangeInput } from '@gild-ui/shared/logic/RangeInput'
 import { clamp } from '@gild-ui/core/utils'
+import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
 import { mergeOverrides } from '../platform/overrides'
 import { controlThumbShadow } from '../Paper/elevation'
@@ -78,7 +79,7 @@ const RangeInputRoot = styled('div', {
   shouldForwardProp: (prop: string) => rangeInputShouldForwardProp(prop) && isViewProp(prop),
   systemProps: rangeInputSystemProps,
 })<AxisStyle & { isDisabled: boolean }>(({ theme, sizeToken, orientation, isDisabled }) => {
-  const thumb = theme.icon[sizeToken] as unknown as number
+  const thumb = lengthInPoints(theme.icon[sizeToken])
   return {
     position: 'relative',
     // The thumbs hang half their width over the ends; this room keeps them inside the layout.
@@ -96,7 +97,7 @@ const line = (
   from: string,
   span: string
 ) => {
-  const thickness = rangeInputRailThickness(theme, sizeToken) as unknown as number
+  const thickness = lengthInPoints(rangeInputRailThickness(theme, sizeToken))
   return orientation === 'vertical'
     ? { bottom: from, height: span, start: '50%', width: thickness, marginStart: -thickness / 2 }
     : { start: from, width: span, top: '50%', height: thickness, marginTop: -thickness / 2 }
@@ -147,7 +148,7 @@ const RangeInputMark = styled('div', {
   label: 'RangeInputMark',
   shouldForwardProp: isViewProp,
 })<MarkStyle>(({ theme, sizeToken, orientation, color, isActive, percent }) => {
-  const thickness = rangeInputRailThickness(theme, sizeToken) as unknown as number
+  const thickness = lengthInPoints(rangeInputRailThickness(theme, sizeToken))
   return {
     position: 'absolute',
     opacity: isActive ? 0.5 : 1,
@@ -179,7 +180,7 @@ const RangeInputMarkLabel = styled('span', {
   label: 'RangeInputMarkLabel',
   shouldForwardProp: isViewProp,
 })<AxisStyle & { percent: number }>(({ theme, sizeToken, orientation, percent }) => {
-  const thumb = theme.icon[sizeToken] as unknown as number
+  const thumb = lengthInPoints(theme.icon[sizeToken])
   return {
     position: 'absolute',
     fontSize: theme.fontSizes[0],
@@ -211,7 +212,7 @@ const RangeInputThumb = styled('div', {
   label: 'RangeInputThumb',
   shouldForwardProp: isViewProp,
 })<ThumbStyle>(({ theme, sizeToken, orientation, color, percent, isActive, isLifted }) => {
-  const thumb = theme.icon[sizeToken] as unknown as number
+  const thumb = lengthInPoints(theme.icon[sizeToken])
   const main = theme.palette[color].main
   return {
     position: 'absolute',

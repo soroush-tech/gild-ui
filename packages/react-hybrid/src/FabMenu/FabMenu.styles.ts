@@ -122,5 +122,5 @@ export const fabMenuListStyles: SharedStyleFunction<StyleTheme, FabMenuListStyle
     ...byDirection(ltr.shared, rtl.shared),
     web: { display: 'flex', width: 'max-content', ...byDirection(ltr.web, rtl.web) },
     native: byDirection(ltr.native, rtl.native),
-  } as SharedStyleObject
+  }
 }
