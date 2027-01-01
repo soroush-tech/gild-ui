@@ -25,6 +25,9 @@ export const LISTED = [
   'vue',
   'vue-markdown',
   'next',
+  'nuxt',
+  'vite-react',
+  'vite-vue',
 ]
 
 /** The packages whose build the checks read, dependencies first. */

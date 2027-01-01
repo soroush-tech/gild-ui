@@ -1,4 +1,4 @@
-import { createRef, useContext, type ComponentType } from 'react'
+import { createRef, useContext } from 'react'
 import { render } from '@testing-library/react'
 import { darkTheme } from '@gild-ui/core/theme'
 import { platform } from '#root/test/platform'
@@ -16,7 +16,7 @@ import { BaseTextInput } from './TextInput'
 // The seams of the form fields, each as a component styles it: Gild UI's `styled` maps what a phone
 // reads differently.
 const Form = styled(FormHost, { label: 'Form' })()
-const Field = styled(BaseTextInput)() as unknown as ComponentType<Record<string, unknown>>
+const Field = styled(BaseTextInput)()
 const Label = styled(BaseText)()
 const Button = styled(BasePressable)()
 

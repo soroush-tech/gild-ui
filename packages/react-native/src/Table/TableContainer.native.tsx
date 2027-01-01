@@ -1,4 +1,4 @@
-import { useState, type ComponentType } from 'react'
+import { useState } from 'react'
 import { ScrollView, type LayoutChangeEvent } from 'react-native'
 import { mergeOverrides } from '../platform/overrides'
 import { styled } from '@gild-ui/react-core/style/styled'
@@ -15,7 +15,7 @@ const TableContainerRoot = styled(ScrollView, {
   label: 'TableContainer',
   shouldForwardProp: viewShouldForwardProp,
   systemProps: viewSystemProps,
-})({ flexGrow: 0 }) as ComponentType<Record<string, unknown>>
+})<Omit<TableContainerProps, 'as' | 'style'>>({ flexGrow: 0 })
 
 /** Scroll wrapper for `Table`: a wide table scrolls across inside it. */
 export function TableContainer({

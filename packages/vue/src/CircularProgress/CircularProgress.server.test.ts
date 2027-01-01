@@ -5,7 +5,7 @@ import { renderToString } from 'vue/server-renderer'
 import { darkTheme } from '@gild-ui/core/theme'
 import { extractPageStyles } from '@umber-style/core'
 import { circularProgressGeometry } from '@gild-ui/shared/styles/CircularProgress'
-import { styleCache } from '../engine'
+import { getStyleCache } from '../engine'
 import { ThemeProvider } from '../ThemeProvider'
 import { CircularProgress } from './CircularProgress'
 
@@ -20,7 +20,9 @@ describe('CircularProgress on a server', () => {
       })
     )
     const { dashOffset } = circularProgressGeometry({ thickness: 3.6, value: 25, min: 0, max: 100 })
-    expect(extractPageStyles(styleCache, html).tag).toContain(`stroke-dashoffset:var(--gild-value-`)
-    expect(extractPageStyles(styleCache, html).tag).toContain(`, ${dashOffset}px)`)
+    expect(extractPageStyles(getStyleCache(), html).tag).toContain(
+      `stroke-dashoffset:var(--gild-value-`
+    )
+    expect(extractPageStyles(getStyleCache(), html).tag).toContain(`, ${dashOffset}px)`)
   })
 })

@@ -1,0 +1,20 @@
+{
+  // The TypeScript of the Vike + Vue app create writes, under the app's own tsconfig.json: create-vike-vue-libraries/ is
+  // the starter's output, kept in sync by src/create/vike-vue/vikeVue.test.ts. Its components are
+  // checked by vue-tsc in the smoke test, which installs the app; here tsc reads them as
+  // vue-shim.d.ts says. It reads the design system's built types next to this package, as an app
+  // reads the published ones.
+  "extends": "./create-vike-vue-libraries/tsconfig.json",
+  "include": [
+    "./create-vike-vue-libraries/src/**/*.ts",
+    "./create-vike-vue-libraries/*.ts",
+    "./vue-shim.d.ts"
+  ],
+  "compilerOptions": {
+    "paths": {
+      "@gild-ui/vue": ["../../vue/dist/index.d.mts"],
+      "@gild-ui/vue/*": ["../../vue/dist/*.d.mts"],
+      "@gild-ui/core/*": ["../../core/dist/*.d.mts"]
+    }
+  }
+}

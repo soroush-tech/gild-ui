@@ -26,5 +26,6 @@ describe('engine', () => {
   it('has configure, and the default cache it uses', () => {
     expect(engine.configure).toBe(configure)
     expect(engine.styleCache).toBe(styleCache)
+    expect(engine.getStyleCache()).toBe(styleCache)
   })
 })

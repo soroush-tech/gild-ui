@@ -188,8 +188,9 @@ export function findPackageFolder(root: string, path: string): string {
   return ''
 }
 
-// The frameworks init knows by their package: it sets up Next.js (the App Router), and refuses the
-// others, whose entries are not a client-rendered root.
+// The frameworks init knows by their package: it sets up Next.js (the App Router), Vike and React
+// Router in framework mode, each in its own entries, and refuses the others, whose entries are not
+// a client-rendered root.
 const FRAMEWORKS: [string, string][] = [
   ['next', 'Next.js'],
   ['vike', 'Vike'],
@@ -197,6 +198,7 @@ const FRAMEWORKS: [string, string][] = [
   ['@remix-run/react', 'Remix'],
   ['gatsby', 'Gatsby'],
   ['astro', 'Astro'],
+  ['nuxt', 'Nuxt'],
   ['expo', 'Expo'],
   ['react-native', 'React Native'],
 ]
@@ -211,9 +213,29 @@ export function isNextApp(packageJson: PackageJson): boolean {
   return findFramework(packageJson)?.[0] === 'next'
 }
 
+/** Whether the app is built on Vike, which init sets up in its renderer: its own hooks, or vike-react. */
+export function isVikeApp(packageJson: PackageJson): boolean {
+  return findFramework(packageJson)?.[0] === 'vike'
+}
+
+/** Whether the app uses React Router in framework mode, which init sets up in its root route. */
+export function isReactRouterApp(packageJson: PackageJson): boolean {
+  return findFramework(packageJson)?.[0] === '@react-router/dev'
+}
+
+/** Whether the app is built on Nuxt, which init sets up with Gild UI's Nuxt module when it is in Vue. */
+export function isNuxtApp(packageJson: PackageJson): boolean {
+  return findFramework(packageJson)?.[0] === 'nuxt'
+}
+
+/** Whether the app starts in its framework's entries, not in a root file: Next.js, Vike, React Router. */
+export function isFrameworkApp(packageJson: PackageJson): boolean {
+  return isNextApp(packageJson) || isVikeApp(packageJson) || isReactRouterApp(packageJson)
+}
+
 /** The framework an app is built on that init does not set up yet, if any. */
 export function findUnsupportedFramework(packageJson: PackageJson): string | undefined {
-  return isNextApp(packageJson) ? undefined : findFramework(packageJson)?.[1]
+  return isFrameworkApp(packageJson) ? undefined : findFramework(packageJson)?.[1]
 }
 
 /**
@@ -224,6 +246,14 @@ export function isHybridApp(packageJson: PackageJson): boolean {
   const framework = findFramework(packageJson)?.[0]
   const isNative = framework === 'expo' || framework === 'react-native'
   return isNative && getDependency(packageJson, 'react-dom') !== undefined
+}
+
+/**
+ * Whether the app is written in Vue: it has `vue`, and no `react`. init sets it up with
+ * `@gild-ui/vue`.
+ */
+export function isVueApp(packageJson: PackageJson): boolean {
+  return Boolean(getDependency(packageJson, 'vue')) && !getDependency(packageJson, 'react')
 }
 
 /**

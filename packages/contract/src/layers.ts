@@ -294,7 +294,7 @@ export const typeOnlyOf = (text: string): Set<string> => {
 }
 
 /** What a module the hybrid runs may not reach: the DOM's packages, the engine, and the web's styling. */
-const DOM_OR_ENGINE = /^(?:react-dom|umber-style|@umber-style\/)(?:\/|$)/
+const DOM_OR_ENGINE = /^(?:(?:react-dom|umber-style)(?:\/|$)|@umber-style\/)/
 const WEB_STYLING = /^(?:styleEngine|style\/.*)$/
 const BROWSER_GLOBAL = /\b(?:document|window)\b/
 
@@ -346,15 +346,16 @@ export const hybridReactImports = (
 /** The file of the hybrid package that may import a file of `@gild-ui/react-native`: the stand-in of `react-native` in its tests. */
 const HYBRID_STAND_IN = 'react-native/vitest.react-native'
 
-/** The engine packages the hybrid's sources may import by a scoped name: what the umbrella does not carry. */
+/** The engine packages any source of the hybrid may import: the platform bindings have rules of their own. */
 const HYBRID_SCOPED = /^@umber-style\/(?:rtl|is-prop-valid|motion)(?:\/|$)/
 
 /**
  * The sources of `@gild-ui/react-hybrid` keep each platform to its files: `react-native` and the
  * engine's binding for phones in a `.native` file only, the web's binding and `react-dom` in a web twin
- * only (a file whose `.native` twin exists), the hybrid entry in `src/engine/styleEngine.ts`,
- * `src/engine/bridge.ts` and `src/engine/themeScript.ts` only, `umber-style/testing` in a test only, no
- * scoped engine package but `@umber-style/rtl`, `@umber-style/is-prop-valid` and `@umber-style/motion`, and no `styled('<tag>')`
+ * only (a file whose `.native` twin exists), the hybrid binding in `src/engine/styleEngine.ts`,
+ * `src/engine/bridge.ts` and `src/engine/themeScript.ts` only, the engine's core in `src/engine/themeScript.ts`
+ * only, `@umber-style/react-hybrid/testing` in a test only, no other engine package but `@umber-style/rtl`,
+ * `@umber-style/is-prop-valid` and `@umber-style/motion`, and no `styled('<tag>')`
  * outside the web twins of `src/base` (a phone has no tags). Nothing of the package imports a file of `@gild-ui/react-native`
  * but its tests' stand-in of `react-native`.
  */
@@ -377,20 +378,19 @@ export const hybridSources = (packagesDir: string): LayerCheck => {
         )
       }
       if (!isSource) return false
-      if (/^(?:react-native|umber-style\/react-native)(?:\/|$)/.test(specifier)) return !isNative
-      if (
-        /^(?:react-dom|umber-style\/react)(?:\/|$)/.test(specifier) &&
-        specifier !== 'umber-style/react-hybrid'
-      )
-        return !isWebTwin
-      if (specifier === 'umber-style/react-hybrid')
+      if (/^(?:react-native|@umber-style\/react-native)(?:\/|$)/.test(specifier)) return !isNative
+      if (/^(?:react-dom|@umber-style\/react)(?:\/|$)/.test(specifier)) return !isWebTwin
+      if (specifier === '@umber-style/react-hybrid')
         return ![
           'src/engine/styleEngine.ts',
           'src/engine/bridge.ts',
           'src/engine/themeScript.ts',
         ].includes(path)
-      if (specifier === 'umber-style/testing') return !isTest
-      return specifier.startsWith('@umber-style/') && !HYBRID_SCOPED.test(specifier)
+      if (specifier === '@umber-style/core') return path !== 'src/engine/themeScript.ts'
+      if (specifier === '@umber-style/react-hybrid/testing') return !isTest
+      return (
+        /^(?:umber-style(?:\/|$)|@umber-style\/)/.test(specifier) && !HYBRID_SCOPED.test(specifier)
+      )
     }
     const imports = importsOf(file)
       .filter(({ specifier, target }) => breaks(specifier, target))
@@ -411,14 +411,14 @@ export const hybridSources = (packagesDir: string): LayerCheck => {
 
 /** What each build of the hybrid may not import: the other platform's packages. */
 const HYBRID_BUILDS = {
-  web: /^(?:react-native|umber-style\/react-native|@umber-style\/is-prop-valid\/react-native)(?:\/|$)/,
-  native: /^(?:react-dom|@umber-style\/is-prop-valid\/react)(?:\/|$)|^umber-style\/react$/,
+  web: /^(?:react-native|@umber-style\/react-native|@umber-style\/is-prop-valid\/react-native)(?:\/|$)/,
+  native: /^(?:react-dom|@umber-style\/is-prop-valid\/react)(?:\/|$)|^@umber-style\/react$/,
 }
 
 /**
  * The two builds of `@gild-ui/react-hybrid` keep to their platform: `dist/web` imports no
  * `react-native` and nothing of the engine's binding for phones, `dist/native` no `react-dom` and not the
- * web's binding (`umber-style/react`, `@umber-style/is-prop-valid/react`).
+ * web's binding (`@umber-style/react`, `@umber-style/is-prop-valid/react`).
  */
 export const hybridBuilds = (packagesDir: string): LayerCheck => ({
   name: 'hybrid-builds',
@@ -525,6 +525,117 @@ export const phoneBuilds = (packagesDir: string): LayerCheck => ({
   ),
 })
 
+/** The packages that add `theme.syntax` to the theme, each by loading the core's declaration of it. */
+export const MARKDOWN_PACKAGES: readonly string[] = [
+  'react-markdown',
+  'react-native-markdown',
+  'vue-markdown',
+]
+
+/** The entry of the core that declares `ThemeSyntax` and adds `syntax?` to its `ThemeShape`. */
+const SYNTAX_ENTRY = '@gild-ui/core/syntax'
+
+/** A declaration of the interface `ThemeSyntax`. */
+const SYNTAX_INTERFACE = /\binterface\s+ThemeSyntax\b/
+
+/** A block that adds to the theme of the core or of a platform: the file every entry of a package loads. */
+const THEME_AUGMENTATION =
+  /\bdeclare\s+module\s+['"]@gild-ui\/(?:core\/internal|react|react-native|vue)['"]/
+
+/**
+ * `ThemeSyntax` is declared once, by the core (`@gild-ui/core/syntax`): no built declaration of another
+ * package declares the interface, so two markdown packages in one app cannot disagree on it. And each
+ * declaration of a package of `MARKDOWN_PACKAGES` that adds to the theme - the file every entry of it
+ * loads - imports that entry, in the CommonJS build as in the ESM one, so any entry types `theme.syntax`.
+ */
+export const oneThemeSyntax = (packagesDir: string): LayerCheck => ({
+  name: 'one-theme-syntax',
+  problems: readdirSync(packagesDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && entry.name !== 'core')
+    .flatMap(({ name }) =>
+      codeFiles(join(packagesDir, name, 'dist'))
+        .filter((file) => DECLARATION.test(file))
+        .flatMap((file) => {
+          const text = readFileSync(file, 'utf8')
+          const path = inside(packagesDir, file)
+          const copy = SYNTAX_INTERFACE.test(text)
+            ? [`${path} declares ThemeSyntax: import it from ${SYNTAX_ENTRY}`]
+            : []
+          const unloaded =
+            MARKDOWN_PACKAGES.includes(name) &&
+            THEME_AUGMENTATION.test(text) &&
+            !specifiersOf(text).includes(SYNTAX_ENTRY)
+              ? [`${path} adds to the theme and does not import ${SYNTAX_ENTRY}`]
+              : []
+          return [...copy, ...unloaded]
+        })
+    ),
+})
+
+/** The modules only a server may load: Node's async context, and the engine's render with the cookies of a request, which uses it. */
+const SERVER_MODULES = /^(?:node:)?async_hooks$|^@umber-style\/server\/request$/
+
+/** A test file: it runs in Node, and is in no build. */
+const TEST_FILE = /\.(?:test|spec)\.[cm]?[jt]sx?$/
+
+/** A path as a relative import names it: without its extension (a declaration's too), and a folder's `index` by the folder. */
+const stemOf = (path: string): string => path.replace(/(?:[\\/]index)?(?:\.d)?\.[cm]?[jt]sx?$/, '')
+
+/** Whether a target of the published `exports` closes its entry to a browser build (`browser: null`). */
+const closedToBrowser = (target: ImportTarget): boolean =>
+  target !== null &&
+  typeof target === 'object' &&
+  !Array.isArray(target) &&
+  'browser' in target &&
+  target.browser === null
+
+/**
+ * A module that only a server may load (`SERVER_MODULES`) is named by no file of a package but the module
+ * of an entry its published `exports` close to a browser build (`browser: null`, as `@gild-ui/react/server`
+ * and `@gild-ui/vue/server`), in the sources and in `dist`, and no other file imports such an entry's
+ * module. So no entry that a browser bundle loads reaches `node:async_hooks`. Tests are left out.
+ */
+export const serverOnly = (packagesDir: string): LayerCheck => ({
+  name: 'server-only',
+  problems: readdirSync(packagesDir, { withFileTypes: true })
+    .filter(
+      (entry) => entry.isDirectory() && existsSync(join(packagesDir, entry.name, 'package.json'))
+    )
+    .flatMap(({ name }) => {
+      const dir = join(packagesDir, name)
+      const { exports = {}, publishConfig } = JSON.parse(
+        readFileSync(join(dir, 'package.json'), 'utf8')
+      ) as {
+        exports?: Record<string, ImportTarget>
+        publishConfig?: { exports?: Record<string, ImportTarget> }
+      }
+      const published = publishConfig?.exports ?? {}
+      const serverFiles = new Set(
+        Object.keys(published)
+          .filter((subpath) => closedToBrowser(published[subpath]))
+          .flatMap((subpath) => [
+            ...targetPaths(exports[subpath] ?? null),
+            ...targetPaths(published[subpath]),
+          ])
+          .map((path) => stemOf(resolve(dir, path)))
+      )
+      return [...codeFiles(join(dir, 'src')), ...codeFiles(join(dir, 'dist'))]
+        .filter((file) => !TEST_FILE.test(file) && !serverFiles.has(stemOf(resolve(file))))
+        .flatMap((file) => {
+          const path = inside(packagesDir, file)
+          return importsOf(file).flatMap(({ specifier, target }) => {
+            if (SERVER_MODULES.test(specifier))
+              return [
+                `${path} imports ${specifier}, which only a server may load: import it in an entry closed to the browser`,
+              ]
+            return target !== undefined && serverFiles.has(stemOf(target))
+              ? [`${path} imports ${specifier}, an entry closed to the browser`]
+              : []
+          })
+        })
+    }),
+})
+
 /** Every guard of the layers, over the packages in `packagesDir`. */
 export const checkLayers = (packagesDir: string): LayerCheck[] => [
   sharedIsNeutral(packagesDir),
@@ -535,4 +646,6 @@ export const checkLayers = (packagesDir: string): LayerCheck[] => [
   hybridSources(packagesDir),
   hybridBuilds(packagesDir),
   phoneBuilds(packagesDir),
+  oneThemeSyntax(packagesDir),
+  serverOnly(packagesDir),
 ]

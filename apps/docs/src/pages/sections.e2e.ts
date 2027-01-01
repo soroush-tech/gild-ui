@@ -158,6 +158,22 @@ for (const section of PLATFORMS) {
   })
 }
 
+test.describe('the page of the Nuxt module', () => {
+  test('is the README of @gild-ui/nuxt, listed with the overview of Vue', async ({ page }) => {
+    await page.goto('/vue/')
+    await page
+      .getByRole('navigation', { name: 'Vue documentation', exact: true })
+      .getByRole('link', { name: 'Nuxt', exact: true })
+      .click()
+    await expect(page).toHaveURL('/vue/nuxt/')
+    await expect(page.getByRole('heading', { level: 1, name: 'Nuxt', exact: true })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Set-up', exact: true })).toBeVisible()
+    await expect(page.locator('main').getByText("modules: ['@gild-ui/nuxt']").first()).toBeVisible()
+    // The README's badges and title are the page's chrome, left out.
+    await expect(page.locator('main img')).toHaveCount(0)
+  })
+})
+
 test.describe('the links of the READMEs of Vue, React Native and React Hybrid', () => {
   test('lead to the pages of the site', async ({ page }) => {
     await page.goto('/vue/')

@@ -10,4 +10,4 @@ import { View } from '@gild-ui/react-core/View'
  */
 const QuoteRoot = styled(View, { name: 'Quote', label: 'Quote' })(quoteStyles)
 
-export const Quote = QuoteRoot as StrictStyled<typeof QuoteRoot>
+export const Quote: StrictStyled<typeof QuoteRoot> = QuoteRoot

@@ -1,4 +1,3 @@
-import type { ComponentType } from 'react'
 import { drag } from '#root/test/drag'
 import { platform } from '#root/test/platform'
 import { renderThemed } from '#root/test/render'
@@ -6,7 +5,7 @@ import { Direction } from '../engine/styleEngine'
 import { styled } from '../style/styled'
 import { BaseView, useDrag, type Drag, type DragOptions } from '.'
 
-const Box = styled(BaseView)() as unknown as ComponentType<Record<string, unknown>>
+const Box = styled(BaseView)()
 
 // What each render of the harness read: the drag, and its direction while it rendered.
 const drags: Drag[] = []
@@ -26,7 +25,7 @@ function Dragged(options: Partial<DragOptions>) {
   return (
     <Box data-testid="box" {...dragged.rootProps}>
       {dragged.probe}
-      <Box data-testid="inner" onPointerDown={(event: Event) => event.preventDefault()} />
+      <Box data-testid="inner" onPointerDown={(event) => event.preventDefault()} />
     </Box>
   )
 }

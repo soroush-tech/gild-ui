@@ -1,0 +1,33 @@
+---
+// @if !ssg
+import { themeScript } from '@gild-ui/vue/ThemeScript'
+// @endif
+import Header from '../components/Header.vue'
+// @if !ssg
+
+// The script that puts the theme the visitor chose on <html> before the page is painted: the HTML
+// holds every theme, and the switch in the header stores the choice.
+const script = themeScript({ names: ['light', 'dark'], defaultTheme: '__SCHEME__' })
+// @endif
+---
+
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>__TITLE__</title>
+    {/* @if !ssg */}
+    <script is:inline set:html={script} />
+    {/* @endif */}
+  </head>
+  <body>
+    {/* @if ssg */}
+    <Header />
+    {/* @else */}
+    <Header client:load />
+    {/* @endif */}
+    <main>
+      <slot />
+    </main>
+  </body>
+</html>

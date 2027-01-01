@@ -31,6 +31,7 @@ jobs:
             lab
             mcp
             next
+            nuxt
             react
             react-core
             react-hybrid
@@ -40,6 +41,8 @@ jobs:
             shared
             story-demo
             ui-spec
+            vite-react
+            vite-vue
             vue
             vue-markdown
             # gen:issue-areas end

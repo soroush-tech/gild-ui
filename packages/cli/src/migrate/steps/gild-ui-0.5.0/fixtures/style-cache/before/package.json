@@ -1,0 +1,19 @@
+{
+  "name": "style-cache-app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@gild-ui/react": "^0.4.0",
+    "@gild-ui/vue": "^0.4.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "vite": "^8.0.0"
+  }
+}

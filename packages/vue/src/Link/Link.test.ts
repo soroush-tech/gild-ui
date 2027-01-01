@@ -1,7 +1,7 @@
 import { defineComponent, h } from 'vue'
 import { createTheme, darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet } from '../styled'
-import { styleCache } from '../engine'
+import { getStyleCache } from '../engine'
 import { mountComponent, rulesOf } from '../testing/css'
 import { Link } from './Link'
 
@@ -12,7 +12,7 @@ const anchorOf = (
 ) => mountComponent(Link, props, { default: () => 'go' }, theme).find('a')
 /** Every rule written for the element's classes, the ones under a pseudo-class too. */
 const allRules = (element: Element) => {
-  const { css } = styleCache.extract()
+  const { css } = getStyleCache().extract()
   return Array.from(element.classList)
     .flatMap((name) => css.match(new RegExp(String.raw`\.${name}[^{]*\{[^}]*\}`, 'g')) ?? [])
     .join('')

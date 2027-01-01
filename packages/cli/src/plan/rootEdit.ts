@@ -94,6 +94,33 @@ export function insertImport(source: string, statement: string): string {
   return `${source.slice(0, end)}\n${styled}${source.slice(end)}`
 }
 
+// A hashbang and the directives (`'use client'`, `'use strict'`) a module starts with, which no
+// statement may come before.
+const PROLOGUE = /^(?:#![^\n]*\n)?(?:[^\S\n]*(['"])use [\w ]+\1;?[^\S\n]*\n)*/
+
+/**
+ * Adds an import before the first import declaration, in the file's own quote and semicolon style:
+ * `statement` is written with single quotes and no semicolon. With no import, it goes after the
+ * directives the file starts with.
+ */
+export function insertFirstImport(source: string, statement: string): string {
+  const [first] = source.matchAll(IMPORT_DECLARATION)
+  if (first) {
+    const [, quote, semicolon] = first
+    const styled = (quote === '"' ? statement.replaceAll("'", '"') : statement) + semicolon
+    return `${source.slice(0, first.index)}${styled}\n${source.slice(first.index)}`
+  }
+  const prologue = PROLOGUE.exec(source)![0]
+  const semicolon = /;[ \t]*$/m.test(source) ? ';' : ''
+  return `${prologue}${statement}${semicolon}\n${source.slice(prologue.length)}`
+}
+
+/** Whether the first import declaration of `source` imports `specifier`. */
+export function isFirstImport(source: string, specifier: string): boolean {
+  const [first] = source.matchAll(IMPORT_DECLARATION)
+  return first !== undefined && /(['"])([^'"\n]*)\1[^'"]*$/.exec(first[0])?.[2] === specifier
+}
+
 /**
  * The root with what it renders wrapped in `<Providers>` and the import added, or `null` when it
  * is not the standard shape: one render call. A JSX tree is wrapped as it is; any other argument -

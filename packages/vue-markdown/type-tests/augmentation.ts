@@ -1,8 +1,8 @@
 // Type-level test: the markdown package's `theme.components` slots and `theme.syntax` must reach
 // consumers through the PUBLISHED d.ts. Runs via `pnpm test:types` (builds dist first, then typechecks
 // this isolated program). Guards that importing the package barrel pulls in the
-// `declare module '@gild-ui/vue'` and `declare module '@gild-ui/core/internal'` augmentations, so
-// `theme.components.MarkdownPreview` and `theme.syntax` type-check for npm consumers.
+// `declare module '@gild-ui/vue'` augmentation and the core's `theme.syntax` (`@gild-ui/core/syntax`),
+// so `theme.components.MarkdownPreview` and `theme.syntax` type-check for npm consumers.
 import '@gild-ui/vue-markdown'
 import type { ThemeComponents } from '@gild-ui/vue'
 import { baseTheme, createTheme, darkTheme, type Theme } from '@gild-ui/core/theme'

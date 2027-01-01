@@ -19,10 +19,15 @@ import {
 } from './packageManager'
 import {
   findLibraryConflict,
+  findUiConflict,
+  getUiLibraries,
   LIBRARIES,
   LIBRARY_NAMES,
+  UI_TITLES,
+  UIS,
   type Library,
   type LibraryGroup,
+  type Ui,
 } from './libraries'
 import { RENDERINGS, STARTERS, type Rendering, type Starter } from './starters'
 import { createWorkspaceFiles, LAYOUTS, toAppPackageName, type Layout } from './workspace'
@@ -32,8 +37,13 @@ export interface CreateOptions {
   name: string | undefined
   /** What the app's pages call it: asked for, or the name, when missing. */
   title: string | undefined
-  /** The starter, by its name in `STARTERS`: the first one when missing. */
+  /** The starter, by its name in `STARTERS`: the first one (of `ui`) when missing. */
   framework: string | undefined
+  /**
+   * The components the app is written in: the framework's, or asked for, or React, when missing.
+   * Without a framework, it picks the starters offered.
+   */
+  ui?: Ui
   /** TypeScript or JavaScript: asked for, or TypeScript, when missing. */
   isTypeScript: boolean | undefined
   /** The package manager to install with: asked for, or the one that ran create, when missing. */
@@ -202,6 +212,17 @@ async function askRendering(io: Io, renderings: readonly Rendering[]): Promise<R
   return (await io.select('Rendering', choices)) as Rendering
 }
 
+/** What the UI question says of each one. */
+const UI_LABELS: Readonly<Record<Ui, string>> = {
+  react: 'React (recommended)',
+  vue: 'Vue',
+}
+
+async function askUi(io: Io, uis: readonly Ui[]): Promise<Ui> {
+  const choices = uis.map((value) => ({ value, label: UI_LABELS[value] }))
+  return (await io.select('UI', choices)) as Ui
+}
+
 /** Asks for the framework, of the ones `names` lists. */
 async function askFramework(
   io: Io,
@@ -212,23 +233,22 @@ async function askFramework(
   return io.select('Framework', choices)
 }
 
-/** The choices of one job's question: the libraries of `group`, or those of none. */
-const getLibraryChoices = (group: LibraryGroup | undefined) =>
-  LIBRARIES.filter((library) => library.group === group).map(({ name, label }) => ({
-    value: name,
-    label,
-  }))
+/** The choices of one job's question in an app of `ui`: the libraries of `group`, or those of none. */
+const getLibraryChoices = (group: LibraryGroup | undefined, ui: Ui) =>
+  getUiLibraries(ui)
+    .filter((library) => library.group === group)
+    .map(({ name, label }) => ({ value: name, label }))
 
 const NO_LIBRARY = { value: 'none', label: 'None' }
 
 /**
- * Asks for the libraries by job: one that fetches data, one that holds state - each of them or
- * none - then the others, toggled. Returns them in the order create offers them.
+ * Asks for the libraries of an app of `ui` by job: one that fetches data, one that holds state -
+ * each of them or none - then the others, toggled. Returns them in the order create offers them.
  */
-async function askLibraries(io: Io): Promise<Library[]> {
-  const data = await io.select('Data fetching', [NO_LIBRARY, ...getLibraryChoices('data')])
-  const state = await io.select('State management', [NO_LIBRARY, ...getLibraryChoices('state')])
-  const more = await io.selectMany('More', getLibraryChoices(undefined))
+async function askLibraries(io: Io, ui: Ui): Promise<Library[]> {
+  const data = await io.select('Data fetching', [NO_LIBRARY, ...getLibraryChoices('data', ui)])
+  const state = await io.select('State management', [NO_LIBRARY, ...getLibraryChoices('state', ui)])
+  const more = await io.selectMany('More', getLibraryChoices(undefined, ui))
   const picked = new Set([data, state, ...more])
   return LIBRARY_NAMES.filter((name) => picked.has(name))
 }
@@ -436,7 +456,38 @@ function findLibraryRefusal(
     return 'An SSG app has no JavaScript in the browser, so it takes no library: leave out --with.'
   }
   if (!starter.hasLibraries) return `${starter.title} takes no library yet: leave out --with.`
-  return findLibraryConflict(libraries)
+  return findUiConflict(libraries, starter.ui) ?? findLibraryConflict(libraries)
+}
+
+/** Refuses a --ui the --framework given is not written in. */
+function findUiRefusal(
+  starters: Readonly<Record<string, Starter>>,
+  framework: string | undefined,
+  ui: Ui | undefined
+): string | undefined {
+  if (framework === undefined || ui === undefined || starters[framework].ui === ui) return undefined
+  const others = Object.keys(starters).filter((name) => starters[name].ui === ui)
+  const pointer = others.length > 0 ? ` A ${UI_TITLES[ui]} app is ${others.join(', ')}.` : ''
+  return `--framework ${framework} writes a ${UI_TITLES[starters[framework].ui]} app, not a ${UI_TITLES[ui]} one: leave out --ui, or pick another framework.${pointer}`
+}
+
+/**
+ * The frameworks the app may be on: the one --framework names, else those of the UI --ui names or
+ * the person picks, else every one create has.
+ */
+async function readPool(
+  options: CreateOptions,
+  io: Io,
+  starters: Readonly<Record<string, Starter>>,
+  canAsk: boolean
+): Promise<string[] | { refusal: string }> {
+  if (options.framework !== undefined) return [options.framework]
+  const frameworks = Object.keys(starters)
+  const uis = UIS.filter((ui) => frameworks.some((name) => starters[name].ui === ui))
+  const ui = await choose(options.ui, canAsk && uis.length > 1, () => askUi(io, uis), undefined)
+  if (ui === undefined) return frameworks
+  const pool = frameworks.filter((name) => starters[name].ui === ui)
+  return pool.length > 0 ? pool : { refusal: `create has no starter for a ${UI_TITLES[ui]} app.` }
 }
 
 /** Every choice the app is made from: given, asked for when `canAsk`, or the default. */
@@ -448,12 +499,13 @@ async function readChoices(
   canAsk: boolean
 ): Promise<Choices | { refusal: string }> {
   const given = options.framework
-  const starterRefusal = findStarterRefusal(starters, given)
+  const starterRefusal =
+    findStarterRefusal(starters, given) ?? findUiRefusal(starters, given, options.ui)
   if (starterRefusal) return { refusal: starterRefusal }
-  // The frameworks the app may be on: the one --framework names, else each one create has.
-  const pool = given === undefined ? Object.keys(starters) : [given]
   const folder = await readFolder(options, io, canAsk)
   if ('refusal' in folder) return folder
+  const pool = await readPool(options, io, starters, canAsk)
+  if ('refusal' in pool) return pool
   const isTypeScript = await choose(options.isTypeScript, canAsk, () => askLanguage(io), true)
   const detected = readPackageManager(userAgent)
   const packageManagerName = await choose(
@@ -487,7 +539,7 @@ async function readChoices(
   const libraries = await choose(
     options.libraries,
     canAsk && takesLibraries,
-    () => askLibraries(io),
+    () => askLibraries(io, starter.ui),
     []
   )
   const scheme = await choose(options.scheme, canAsk, () => askScheme(io), 'light')

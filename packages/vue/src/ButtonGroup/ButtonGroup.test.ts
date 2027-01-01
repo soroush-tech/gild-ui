@@ -1,14 +1,14 @@
 import { h, nextTick, ref } from 'vue'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
-import { styleCache } from '../engine'
+import { getStyleCache } from '../engine'
 import { mountComponent, mountThemed, rulesOf } from '../testing/css'
 import { Button } from '../Button'
 import { ButtonGroup } from './ButtonGroup'
 
 /** Every rule of the stylesheet that names one of the element's classes: its nested selectors too. */
 const allRulesOf = (element: Element): string => {
-  const { css } = styleCache.extract()
+  const { css } = getStyleCache().extract()
   return Array.from(element.classList)
     .flatMap((name) => css.match(new RegExp(String.raw`[^{}]*\.${name}[^{]*\{[^}]*\}`, 'g')) ?? [])
     .join('')

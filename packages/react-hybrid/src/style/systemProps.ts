@@ -1,4 +1,4 @@
-import type { SharedStyleObject, SharedStyleResult } from '../engine/styleEngine'
+import type { SharedStyleResult } from '../engine/styleEngine'
 
 /**
  * A style-prop parser (`space`, `layout`, ...) of `@soroush.tech/styled-system` as `styled` takes it:
@@ -16,7 +16,4 @@ export const systemParsers = (parsers: readonly unknown[]): readonly SystemParse
  * `grid`): their styles go in the `web` part, so a phone reads none of them and warns of none.
  */
 export const onWeb = (parsers: readonly unknown[]): readonly SystemParser[] =>
-  systemParsers(parsers).map(
-    (parser) => (props: object) =>
-      ({ web: parser(props) as SharedStyleObject['web'] }) as SharedStyleObject
-  )
+  systemParsers(parsers).map((parser) => (props: object) => ({ web: parser(props) }))

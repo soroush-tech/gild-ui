@@ -1,5 +1,5 @@
 import type { CachePlugin } from '@umber-style/react'
-import { configureEngine } from '@gild-ui/react-core/styleEngine'
+import { configureEngine, getEngine } from '@gild-ui/react-core/styleEngine'
 import type { ConfigureCache as Cache } from '@gild-ui/react-core/engine/configure.types'
 import type { Theme } from '@gild-ui/shared/theme/themes'
 import {
@@ -8,7 +8,7 @@ import {
   type ConfigureOwnProps,
   type ServerStyleProps,
 } from '@gild-ui/shared/engine/configureOptions'
-import styleCache from './styleCache'
+import libraryCache, { setEngineCache, setStyleCache } from './styleCache'
 
 export type { ConfigureOptions } from '@gild-ui/react-core/engine/configure.types'
 
@@ -28,5 +28,11 @@ export function configure<T extends Theme = Theme>(
 export function configure<T extends Theme = Theme>(
   options: Readonly<ConfigureOwnProps<T, Cache, CachePlugin> & ServerStyleProps> = {}
 ) {
-  configureEngine(withDefaults<T, Cache, CachePlugin>(options, styleCache))
+  const engineOptions = withDefaults<T, Cache, CachePlugin>(options, libraryCache)
+  configureEngine(engineOptions)
+  // Given no cache, the engine makes one for a plugin that needs it (`compiled()`): `getStyleCache()`
+  // reads that one when it is called, else the cache given here, the library's own or the app's.
+  setEngineCache('cache' in engineOptions ? () => engineOptions.cache : () => getEngine().cache)
+  // `styleCache` (deprecated, removed in 0.6) as before: the library cache, or the one the engine made.
+  setStyleCache('cache' in engineOptions ? libraryCache : getEngine().cache)
 }

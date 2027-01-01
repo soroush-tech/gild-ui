@@ -1,0 +1,32 @@
+[
+  {
+    "step": "gild-ui-0.5.0",
+    "path": "src/render.tsx",
+    "line": 13,
+    "id": "CACHE-001"
+  },
+  {
+    "step": "gild-ui-0.5.0",
+    "path": "src/render.tsx",
+    "line": 14,
+    "id": "CACHE-001"
+  },
+  {
+    "step": "gild-ui-0.5.0",
+    "path": "src/render.tsx",
+    "line": 18,
+    "id": "CACHE-001"
+  },
+  {
+    "step": "gild-ui-0.5.0",
+    "path": "src/vueServer.ts",
+    "line": 8,
+    "id": "CACHE-002"
+  },
+  {
+    "step": "gild-ui-0.5.0",
+    "path": "src/vueServer.ts",
+    "line": 8,
+    "id": "CACHE-001"
+  }
+]

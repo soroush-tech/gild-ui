@@ -1,4 +1,4 @@
-import { styleCache } from '../engine'
+import { getStyleCache } from '../engine'
 import { StyleSheet } from '..'
 import { mountComponent, rulesOf } from '../testing/css'
 import { PaginationItem } from './PaginationItem'
@@ -35,7 +35,7 @@ describe('PaginationItem', () => {
 
   it('turns the glyphs right to left', () => {
     const button = mountComponent(PaginationItem, { type: 'next' }).find('button')
-    const { css } = styleCache.extract()
+    const { css } = getStyleCache().extract()
     const turned = Array.from(button.element.classList).some((name) =>
       css.includes(`.${name} svg:where(:dir(rtl)){transform:scaleX(-1);}`)
     )

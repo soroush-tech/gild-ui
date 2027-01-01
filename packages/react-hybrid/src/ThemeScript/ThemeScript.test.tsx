@@ -1,5 +1,5 @@
 import { platform } from '#root/test/platform'
-import { ThemeScript, themeScript } from '.'
+import { themeAttributes, ThemeScript, themeScript } from '.'
 
 describe('ThemeScript', () => {
   it("is the engine's script of the stored theme on the web, with its nonce, and nothing on a phone", () => {
@@ -22,5 +22,12 @@ describe('ThemeScript', () => {
     })
     expect(text).toContain('"scheme"')
     expect(text).toContain('data-theme')
+  })
+
+  it('gives the attributes of <html> on both platforms: the default, with no theme cookies to read', () => {
+    expect(themeAttributes({ names: ['light', 'dark'], defaultTheme: 'dark' })).toEqual({
+      'data-theme': 'dark',
+    })
+    expect(themeAttributes({ names: ['light', 'dark'], defaultTheme: 'system' })).toEqual({})
   })
 })

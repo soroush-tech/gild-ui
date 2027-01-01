@@ -1,7 +1,7 @@
 import { h, nextTick, ref } from 'vue'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
-import { styleCache } from '../engine'
+import { getStyleCache } from '../engine'
 import { mountComponent, mountThemed, must, rulesOf } from '../testing/css'
 import { FormControl } from '../FormControl'
 import { FormHelperText } from '../FormHelperText'
@@ -12,7 +12,7 @@ const input = () => must(document.querySelector('input'))
 const root = () => must(document.querySelector('label'))
 const icon = () => must(document.querySelector('label > span'))
 const label = () => document.querySelector('label > span:last-child')
-const css = () => styleCache.extract().css
+const css = () => getStyleCache().extract().css
 
 describe('Checkbox', () => {
   it('is a label around a hidden checkbox input, its three icons and its label', () => {

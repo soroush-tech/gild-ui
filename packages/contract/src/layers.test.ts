@@ -1,6 +1,6 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join, parse } from 'node:path'
+import { dirname, join, parse, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
@@ -13,7 +13,9 @@ import {
   hybridSources,
   reactSources,
   internalsDependency,
+  oneThemeSyntax,
   phoneBuilds,
+  serverOnly,
   sharedIsNeutral,
   specifiersOf,
   typeOnlyOf,
@@ -348,7 +350,7 @@ describe('reactSources, for the hybrid package', () => {
         "import type { ViewProps } from '@gild-ui/react-core/View/View.types'",
         "import { usePagination } from '@gild-ui/react-core/Pagination/hooks/usePagination'",
         "import { TabsContext } from '@gild-ui/react-core/Tabs/TabsContext'",
-        "import { styled } from 'umber-style/react-hybrid'",
+        "import { styled } from '@umber-style/react-hybrid'",
       ].join('\n')
     )
     write(
@@ -412,7 +414,7 @@ describe('hybridReactImports', () => {
     write('react-core/src/dom/useDom.ts', "import { createPortal } from 'react-dom'\n")
     write('react-core/src/dom/useWindow.ts', 'export const width = () => window.innerWidth\n')
     write('react-core/src/dom/useStyle.ts', "import { styled } from '../style/styled'\n")
-    write('react-core/src/dom/useEngine.ts', "import { css } from 'umber-style/react'\n")
+    write('react-core/src/dom/useEngine.ts', "import { css } from '@umber-style/react'\n")
     write('react-core/src/dom/useOutside.ts', "import { x } from '../../../shared/src/x'\n")
     expect(
       hybridReactImports(root, [
@@ -429,7 +431,7 @@ describe('hybridReactImports', () => {
       'react-core/src/dom/useDom imports react-dom',
       'react-core/src/dom/useWindow reads the browser',
       'react-core/src/dom/useStyle imports ../style/styled',
-      'react-core/src/dom/useEngine imports umber-style/react',
+      'react-core/src/dom/useEngine imports @umber-style/react',
       'react-core/src/dom/useOutside imports ../../../shared/src/x',
       'react-core/src/missing/useMissing is not a module',
     ])
@@ -485,29 +487,29 @@ describe('hybridSources', () => {
     )
     write(
       'react-hybrid/src/base/View.tsx',
-      "import { styled } from 'umber-style/react'\nconst Div = styled('div')()\n"
+      "import { styled } from '@umber-style/react'\nconst Div = styled('div')()\n"
     )
     write(
       'react-hybrid/src/base/View.native.tsx',
-      "import { View } from 'react-native'\nimport 'umber-style/react-native'\n"
+      "import { View } from 'react-native'\nimport '@umber-style/react-native'\n"
     )
     write(
       'react-hybrid/src/engine/styleEngine.ts',
-      "import { styled } from 'umber-style/react-hybrid'\n"
+      "import { styled } from '@umber-style/react-hybrid'\n"
     )
-    write('react-hybrid/src/engine/bridge.ts', "declare module 'umber-style/react-hybrid' {}\n")
+    write('react-hybrid/src/engine/bridge.ts', "declare module '@umber-style/react-hybrid' {}\n")
     write(
       'react-hybrid/src/engine/themeScript.ts',
-      "export { ThemeScript } from 'umber-style/react-hybrid'\n"
+      "export { ThemeScript } from '@umber-style/react-hybrid'\nexport { themeScript } from '@umber-style/core'\n"
     )
     write(
       'react-hybrid/src/engine/animated.native.ts',
-      "import 'umber-style/react-native/animated'\n"
+      "import '@umber-style/react-native/animated'\n"
     )
     write('react-hybrid/src/engine/animated.ts', 'export {}\n')
     write(
       'react-hybrid/src/engine/engine.test.tsx',
-      "import { resetForTests } from 'umber-style/testing'\n"
+      "import { resetForTests } from '@umber-style/react-hybrid/testing'\n"
     )
     write(
       'react-hybrid/src/engine/index.ts',
@@ -517,10 +519,12 @@ describe('hybridSources', () => {
       'react-hybrid/src/View/View.tsx',
       [
         "import { View } from 'react-native'",
-        "import { css } from 'umber-style/react'",
+        "import { css } from '@umber-style/react'",
         "import { createPortal } from 'react-dom'",
-        "import { styled } from 'umber-style/react-hybrid'",
-        "import { resetForTests } from 'umber-style/testing'",
+        "import { styled } from '@umber-style/react-hybrid'",
+        "import { resetForTests } from '@umber-style/react-hybrid/testing'",
+        "import { themeScript } from '@umber-style/core'",
+        "import { css as plain } from 'umber-style'",
         "import { styled as raw } from '@umber-style/styled'",
         "const Box = styled('section')()",
       ].join('\n')
@@ -532,12 +536,14 @@ describe('hybridSources', () => {
         .problems.map((line) => line.replaceAll('\\', '/'))
         .sort()
     ).toEqual([
+      'src/View/View.tsx imports @umber-style/core',
+      'src/View/View.tsx imports @umber-style/react',
+      'src/View/View.tsx imports @umber-style/react-hybrid',
+      'src/View/View.tsx imports @umber-style/react-hybrid/testing',
       'src/View/View.tsx imports @umber-style/styled',
       'src/View/View.tsx imports react-dom',
       'src/View/View.tsx imports react-native',
-      'src/View/View.tsx imports umber-style/react',
-      'src/View/View.tsx imports umber-style/react-hybrid',
-      'src/View/View.tsx imports umber-style/testing',
+      'src/View/View.tsx imports umber-style',
       'src/View/View.tsx styles the tag section',
       'test/aliased.ts imports #native/x',
       'test/wrong.ts imports ../../react-native/src/x',
@@ -551,15 +557,15 @@ describe('hybridSources', () => {
 
 describe('hybridBuilds', () => {
   it("names a build that imports the other platform's packages", () => {
-    write('react-hybrid/dist/web/a.mjs', 'import "react-native";\nimport "umber-style/react";\n')
+    write('react-hybrid/dist/web/a.mjs', 'import "react-native";\nimport "@umber-style/react";\n')
     write('react-hybrid/dist/web/b.d.mts', 'import "@umber-style/is-prop-valid/react-native";\n')
     write(
       'react-hybrid/dist/native/a.mjs',
-      'import "umber-style/react";\nimport "umber-style/react-native";\n'
+      'import "@umber-style/react";\nimport "@umber-style/react-native";\n'
     )
     write(
       'react-hybrid/dist/native/b.cjs',
-      'require("react-dom");\nrequire("umber-style/react-hybrid");\n'
+      'require("react-dom");\nrequire("@umber-style/react-hybrid");\n'
     )
     write('react-hybrid/dist/native/c.mjs', 'import "@umber-style/is-prop-valid/react";\n')
     expect(
@@ -567,7 +573,7 @@ describe('hybridBuilds', () => {
         .problems.map((line) => line.replaceAll('\\', '/'))
         .sort()
     ).toEqual([
-      'react-hybrid/dist/native/a.mjs imports umber-style/react',
+      'react-hybrid/dist/native/a.mjs imports @umber-style/react',
       'react-hybrid/dist/native/b.cjs imports react-dom',
       'react-hybrid/dist/native/c.mjs imports @umber-style/is-prop-valid/react',
       'react-hybrid/dist/web/a.mjs imports react-native',
@@ -659,6 +665,99 @@ describe('phoneBuilds', () => {
   })
 })
 
+describe('oneThemeSyntax', () => {
+  it("names a declaration that copies ThemeSyntax, and one of a markdown package that adds to the theme without loading the core's", () => {
+    write('core/dist/syntax.d.mts', 'export interface ThemeSyntax { base: string }\n')
+    write(
+      'shared/dist/markdown/codeBlockData.d.mts',
+      'export interface ThemeSyntax { base: string }\n'
+    )
+    write(
+      'react-markdown/dist/themeTypes.d.mts',
+      'import "@gild-ui/core/syntax";\ndeclare module "@gild-ui/core/internal" {}\n'
+    )
+    write('react-markdown/dist/themeTypes.d.cts', 'declare module "@gild-ui/react" {}\n')
+    write('react-markdown/dist/themeTypes.cjs', 'declare module "@gild-ui/react" {}\n')
+    write('react-markdown/dist/Editor.d.mts', 'import "./themeTypes.mjs";\n')
+    write('vue-markdown/dist/index.d.mts', "declare module '@gild-ui/vue' {}\n")
+    write('react/dist/index.d.mts', 'declare module "@gild-ui/core/internal" {}\n')
+    expect(
+      oneThemeSyntax(root)
+        .problems.map((line) => line.replaceAll('\\', '/'))
+        .sort()
+    ).toEqual([
+      'react-markdown/dist/themeTypes.d.cts adds to the theme and does not import @gild-ui/core/syntax',
+      'shared/dist/markdown/codeBlockData.d.mts declares ThemeSyntax: import it from @gild-ui/core/syntax',
+      'vue-markdown/dist/index.d.mts adds to the theme and does not import @gild-ui/core/syntax',
+    ])
+  })
+})
+
+describe('serverOnly', () => {
+  const dist = (base: string) => ({
+    import: { types: `./dist/${base}.d.mts`, default: `./dist/${base}.mjs` },
+    require: { types: `./dist/${base}.d.cts`, default: `./dist/${base}.cjs` },
+  })
+  const lines = () =>
+    serverOnly(root)
+      .problems.map((line) => line.replaceAll('\\', '/'))
+      .sort()
+
+  beforeEach(() =>
+    manifest('web', {
+      exports: { '.': './src/index.ts', './server': './src/server/index.ts' },
+      publishConfig: {
+        exports: { '.': dist('index'), './server': { browser: null, ...dist('server') } },
+      },
+    })
+  )
+
+  it('lets the module of an entry closed to the browser, and the tests, load a server module', () => {
+    write(
+      'web/src/server/index.ts',
+      "export { withThemeCookies } from '@umber-style/server/request'\n"
+    )
+    write('web/src/server/index.test.ts', "import 'node:async_hooks'\n")
+    write('web/src/index.ts', "export { themeCookie } from '@umber-style/server/cookie'\n")
+    write(
+      'web/dist/server.mjs',
+      'export { withThemeCookies } from "@umber-style/server/request";\n'
+    )
+    write(
+      'web/dist/server.d.cts',
+      'export { withThemeCookies } from "@umber-style/server/request";\n'
+    )
+    write('web/dist/index.mjs', 'export { themeCookie } from "@umber-style/server/cookie";\n')
+    write('notes/README.md', "import 'node:async_hooks'\n")
+    // A package published from `dist` alone: its closed entry has no source in `exports`.
+    manifest('built', {
+      publishConfig: { exports: { './server': { browser: null, ...dist('server') } } },
+    })
+    write('built/dist/server.cjs', 'exports.x = require("@umber-style/server/request");\n')
+    expect(lines()).toEqual([])
+    // A folder named by a relative path reads the same.
+    expect(serverOnly(relative(process.cwd(), root)).problems).toEqual([])
+  })
+
+  it('names any other file that loads a server module, or imports the module of such an entry', () => {
+    write('web/src/server/index.ts', 'export {}\n')
+    write('web/src/index.ts', "export * from './server'\n")
+    write('web/src/cookie.ts', "import { AsyncLocalStorage } from 'node:async_hooks'\n")
+    write('web/dist/index.mjs', 'import "./server.mjs";\nimport "async_hooks";\n')
+    write('web/dist/chunk.cjs', 'require("@umber-style/server/request");\n')
+    write('plain/src/a.ts', "import '@umber-style/server/request'\n")
+    manifest('plain')
+    expect(lines()).toEqual([
+      'plain/src/a.ts imports @umber-style/server/request, which only a server may load: import it in an entry closed to the browser',
+      'web/dist/chunk.cjs imports @umber-style/server/request, which only a server may load: import it in an entry closed to the browser',
+      'web/dist/index.mjs imports ./server.mjs, an entry closed to the browser',
+      'web/dist/index.mjs imports async_hooks, which only a server may load: import it in an entry closed to the browser',
+      'web/src/cookie.ts imports node:async_hooks, which only a server may load: import it in an entry closed to the browser',
+      'web/src/index.ts imports ./server, an entry closed to the browser',
+    ])
+  })
+})
+
 describe('checkLayers', () => {
   it('runs every guard', () => {
     for (const path of HYBRID_REACT_IMPORTS) write(`react-core/src/${path}.ts`, 'export {}\n')
@@ -671,6 +770,8 @@ describe('checkLayers', () => {
       { name: 'hybrid-sources', problems: [] },
       { name: 'hybrid-builds', problems: [] },
       { name: 'phone-builds', problems: [] },
+      { name: 'one-theme-syntax', problems: [] },
+      { name: 'server-only', problems: [] },
     ])
   })
 })

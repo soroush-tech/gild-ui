@@ -179,10 +179,11 @@ have to be built from their release tags (`@gild-ui/react@<version>`) with this 
 
 ## Deploying
 
-The Worker and the npm package are released separately, both manually:
+The npm package is released by hand, and the Worker follows it:
 
-- **Worker** - `CD · MCP (Cloudflare)` (`workflow_dispatch`, main only). It deploys
-  whatever main currently documents, since the bundle is baked at build time.
+- **Worker** - `CD · MCP (Cloudflare)`, called by `CD · Packages (npm)` after a stable run from main
+  has published (as `CD · Docs` is), and also startable by hand (`workflow_dispatch`, main only). It
+  deploys whatever main currently documents, since the bundle is baked at build time.
 - **npm** - the usual `CD · Packages (npm)` dispatch, which gates on
   `packages/mcp/release-notes/<version>.md`.
 - **`llms.txt`** - no separate deploy. The docs build emits it into `build/client`, and

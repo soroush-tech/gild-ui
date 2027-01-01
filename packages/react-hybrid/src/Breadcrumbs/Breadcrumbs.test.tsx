@@ -1,4 +1,3 @@
-import type { ComponentType } from 'react'
 import { darkTheme } from '@gild-ui/core/theme'
 import { drawing } from '#root/test/drawing'
 import { platform } from '#root/test/platform'
@@ -13,7 +12,7 @@ import { Breadcrumbs } from '.'
 const { faint } = StyleSheet.create({ faint: { opacity: 0.5 } })
 
 // A text with no look of its own, which takes the trail's.
-const Words = styled(BaseText)() as unknown as ComponentType<Record<string, unknown>>
+const Words = styled(BaseText)()
 
 const parts = {
   root: { 'data-testid': 'trail' },

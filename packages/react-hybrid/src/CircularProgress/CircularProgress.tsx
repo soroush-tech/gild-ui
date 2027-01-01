@@ -1,6 +1,5 @@
 'use client'
 
-import type { ComponentType } from 'react'
 import { themeDefault } from '@gild-ui/core/theme'
 import {
   CIRCULAR_PROGRESS_SIZE,
@@ -26,13 +25,11 @@ import {
 } from './CircularProgress.styles'
 import type { CircularProgressProps } from '@gild-ui/react-core/CircularProgress/CircularProgress.types'
 
-type Props = Record<string, unknown>
-
 const CircularProgressTrack = styled(BaseCircle, {
   name: 'CircularProgress',
   slot: 'track',
   label: 'CircularProgressTrack',
-})(circularProgressTrackStyles) as ComponentType<Props>
+})(circularProgressTrackStyles)
 
 const CircularProgressCircle = styled(BaseCircle, {
   name: 'CircularProgress',
@@ -46,7 +43,7 @@ const CircularProgressRoot = styled(BaseInline, {
   label: 'CircularProgress',
   shouldForwardProp: circularProgressShouldForwardProp,
   systemProps: systemParsers(circularProgressSystemProps),
-})(...circularProgressStyles) as ComponentType<Props>
+})(...circularProgressStyles)
 
 /**
  * A circular progress indicator, indeterminate or the arc of `value` between `min` and `max`, with the

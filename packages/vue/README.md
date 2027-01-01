@@ -14,6 +14,9 @@ npm install @gild-ui/vue @gild-ui/core
 It needs `vue` `^3.5.0`. `npx @gild-ui/cli migrate` moves an app to the latest version of the family
 ([command line](https://gild-ui.soroush.design/cli/)).
 
+A Nuxt app adds [`@gild-ui/nuxt`](../nuxt/README.md), the Nuxt module, which styles
+each page in its first HTML and writes the theme script.
+
 ```ts
 // src/theme/themes.ts - the same file as for @gild-ui/react
 import { createTheme, darkTheme, defineThemes, lightTheme } from '@gild-ui/core/theme'
@@ -132,7 +135,7 @@ Opt in once, in `setup()`: `configure({ serverTheme: themes.light, plugins: [rtl
 
 The input memo is opt-in: `configure({ serverTheme, hasInputMemo: true })` has a styled component keep the class its style functions gave for the props they read and the theme, and skip them for the same props. Gild UI's own style functions depend on their props and the theme alone; a component of the app's whose functions read anything else turns it off for itself, `styled(tag, { inputMemo: false })` ([docs](../react/docs/engine.md#configure)).
 
-The style memo is on: `styleCache` remembers the class of a style by its contents and skips compiling the same contents again, which changes no class or rule. `configure({ serverTheme, hasStyleMemo: false })` turns it off, on `styleCache` or on the `cache` given ([docs](../react/docs/engine.md#configure)).
+The style memo is on: the library's cache remembers the class of a style by its contents and skips compiling the same contents again, which changes no class or rule. `configure({ serverTheme, hasStyleMemo: false })` turns it off, on the library's cache or on the `cache` given ([docs](../react/docs/engine.md#configure)).
 
 ## Motion
 
@@ -143,17 +146,79 @@ The style memo is on: `styleCache` remembers the class of a style by its content
 ```ts
 import { createSSRApp } from 'vue'
 import { renderToString } from 'vue/server-renderer'
-import { extractPageStyles, styleCache } from '@gild-ui/vue/engine'
+import { extractPageStyles, getStyleCache } from '@gild-ui/vue/engine'
 
 // One context for each page: the same object goes to the render and to extractPageStyles.
 const context = {}
 const html = await renderToString(createSSRApp(App), context)
-const style = extractPageStyles(styleCache, html, { context }).tag // a <style> for the head
+const style = extractPageStyles(getStyleCache(), html, { context }).tag // a <style> for the head
 ```
 
 Give `extractPageStyles` the `context` the page was rendered with: its CSS then holds the root theme that
 render declared, so pages rendered one after another on one server each get their own. Without it a page
 gets the root theme declared last, which can be the previous page's.
+
+### The theme the visitor chose
+
+A server cannot read `localStorage`, so it renders the default theme, and `ThemeScript` shows the stored
+one before the first paint. A cookie tells the server the choice: `themeCookie()` of `@gild-ui/vue/cookie`
+in the plugins of `configure` keeps each choice of a switch in a cookie too, `withThemeCookies` of
+`@gild-ui/vue/server` runs the render of one request with its `Cookie` header (one line around the render),
+and `themeAttributes` of `@gild-ui/vue/ThemeScript`, called inside it, gives `<html>` the chosen theme and
+the choices the browser hydrates with (`data-umber-choices`):
+
+```ts
+// src/theme/setup.ts, the module the server and the browser share
+import { configure } from '@gild-ui/vue/engine'
+import { themeCookie } from '@gild-ui/vue/cookie'
+
+configure({ serverTheme: themes.light, plugins: [themeCookie()] })
+```
+
+```ts
+// The server's own module, which the browser never loads (in Vike, +onRenderHtml.ts)
+import { createSSRApp } from 'vue'
+import { renderToString } from 'vue/server-renderer'
+import { extractPageStyles, getStyleCache } from '@gild-ui/vue/engine'
+import { withThemeCookies } from '@gild-ui/vue/server'
+import { themeAttributes, themeScript } from '@gild-ui/vue/ThemeScript'
+
+const options = { names: ['light', 'dark'], defaultTheme: 'light' }
+
+// `cookieHeader` is the Cookie header of the request: `pageContext.headers?.cookie` in Vike.
+export const render = (cookieHeader: string | undefined) =>
+  withThemeCookies(cookieHeader, async () => {
+    const context = {}
+    const html = await renderToString(createSSRApp(App), context)
+    const style = extractPageStyles(getStyleCache(), html, { context }).tag
+    const attributes = Object.entries(themeAttributes(options))
+      .map(([name, value]) => ` ${name}="${value}"`)
+      .join('')
+    return `<!doctype html><html lang="en"${attributes}><head><script>${themeScript(options)}</script>${style}</head><body><div id="app">${html}</div></body></html>`
+  })
+```
+
+The browser mounts with `createSSRApp(App).mount('#app')` as before: the plugin reads the choices from
+`<html>`, and `<ThemeProvider :themes="themes" default-theme="light">` takes nothing for them.
+
+- The page differs from one visitor to the next: send it with `Cache-Control: private` or `Vary: Cookie`.
+- `@gild-ui/vue/server` is Node only (`node:async_hooks`), and the published package closes it to a
+  browser build: import it in the server's module alone.
+- Keep the theme script: with the plugin it corrects a stale cookie before the first paint. A page built
+  ahead of time has no request to read, and keeps the script alone.
+- A Nuxt app takes `themeCookie` of `@gild-ui/nuxt/cookie`, and the module does the rest.
+
+## Compile styles at build time
+
+`vite build` can write the static CSS of the app's styled components to CSS files, so that the browser does not work those rules out when the page starts: `gild()` of [`@gild-ui/vite-vue`](../vite-vue) in `vite.config.ts`, after the plugin of Vue, and `compiled()` of `@gild-ui/vite-vue/runtime` in the plugins of `configure` of `@gild-ui/vue/engine`. It is a package of its own, so an app that does not build with Vite installs no Vite; its README has the set-up and the limits.
+
+```ts
+// vite.config.ts
+import { gild } from '@gild-ui/vite-vue'
+// src/theme/setup.ts
+import { configure } from '@gild-ui/vue/engine'
+import { compiled } from '@gild-ui/vite-vue/runtime'
+```
 
 ## Storybook
 

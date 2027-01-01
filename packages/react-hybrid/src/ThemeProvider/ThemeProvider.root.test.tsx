@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { resetForTests } from 'umber-style/testing'
+import { resetForTests } from '@umber-style/react-hybrid/testing'
 import { darkTheme, lightTheme } from '@gild-ui/core/theme'
 import { platform } from '#root/test/platform'
 import { themeClass } from '..'

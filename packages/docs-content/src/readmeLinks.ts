@@ -1,5 +1,6 @@
 import {
   isPlatformSection,
+  platformGuides,
   platformSectionIds,
   platformSections,
   type PlatformSection,
@@ -51,6 +52,16 @@ export const platformReadmeFile = (
 
 const componentFiles = new Map(allDocComponents.map((item) => [readmeFileOf(item), item]))
 
+// The file of each lowercase page of the other platforms (`packages/nuxt/README.md`), with its page.
+const guideFiles = new Map(
+  platformSectionIds.flatMap((section) =>
+    Object.entries(platformGuides[section] ?? {}).map(([guide, file]) => [
+      file,
+      { section, path: `/${guide}/` },
+    ])
+  )
+)
+
 // The page of a file of a package of the other platforms: a component's README
 // (`src/Button/README.md`), or a member's (`src/Accordion/AccordionSummary/README.md`).
 const platformPage = (section: PlatformSection, file: string): string | undefined => {
@@ -82,6 +93,8 @@ export const pageOfFile = (file: string, hash = ''): LinkTarget | undefined => {
   if (item) return { section: item.pkg, path: componentLinkPath(item, hash) }
   if (file === 'packages/hooks/README.md') return { section: 'react', path: `/hooks/${hash}` }
   if (file === 'packages/cli/docs/command-line.md') return { section: 'cli', path: `/${hash}` }
+  const guide = guideFiles.get(file)
+  if (guide) return { section: guide.section, path: `${guide.path}${hash}` }
   const [, dir, rest] = /^packages\/([\w-]+)\/(.+)$/.exec(file) ?? []
   const section = LINK_SECTIONS.find((id) => sections[id].dir === dir)
   if (!section) return undefined

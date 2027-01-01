@@ -1,5 +1,4 @@
 import { act, render } from '@testing-library/react'
-import type { ComponentType } from 'react'
 import { overlay } from '#root/test/overlay'
 import { platform } from '#root/test/platform'
 import { styled } from '../style/styled'
@@ -18,7 +17,7 @@ type Placement = AnchoredLayoutPlacement & { context?: AnchoredLayoutContext }
 // The surface styles its placement on a phone, as a component does; the web's is written on it.
 const Surface = styled(BaseView)<{ placement: Placement | null }>(({ placement }) => ({
   native: placement?.top == null ? {} : { top: placement.top, left: placement.left! },
-})) as unknown as ComponentType<Record<string, unknown>>
+}))
 
 /** Below the anchor (or at the point), at its start. */
 const below = (context: AnchoredLayoutContext): Placement => ({

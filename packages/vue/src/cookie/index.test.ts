@@ -1,0 +1,9 @@
+import * as engine from '@umber-style/server/cookie'
+import { themeCookie } from '.'
+
+describe('the theme cookies', () => {
+  it("are the engine's plugin, re-exported as it is", () => {
+    expect(themeCookie).toBe(engine.themeCookie)
+    expect(themeCookie().name).toBe('theme-cookie')
+  })
+})

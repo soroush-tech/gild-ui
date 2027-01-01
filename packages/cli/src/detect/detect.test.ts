@@ -12,8 +12,12 @@ import {
   findRootFiles,
   findPackageFolder,
   findUnsupportedFramework,
+  isFrameworkApp,
   isHybridApp,
   isNextApp,
+  isNuxtApp,
+  isReactRouterApp,
+  isVikeApp,
   getDependency,
   isWorkspaceRoot,
   listAppFiles,
@@ -231,10 +235,11 @@ describe('listAppFiles', () => {
 
 describe('findUnsupportedFramework', () => {
   it('names a framework init does not set up yet', () => {
-    expect(findUnsupportedFramework({ dependencies: { vike: '0.4.270' } })).toBe('Vike')
-    expect(findUnsupportedFramework({ devDependencies: { '@react-router/dev': '7.0.0' } })).toBe(
-      'React Router in framework mode'
-    )
+    expect(findUnsupportedFramework({ dependencies: { gatsby: '5.14.0' } })).toBe('Gatsby')
+    expect(findUnsupportedFramework({ dependencies: { vike: '0.4.270' } })).toBeUndefined()
+    expect(
+      findUnsupportedFramework({ devDependencies: { '@react-router/dev': '7.0.0' } })
+    ).toBeUndefined()
     expect(
       findUnsupportedFramework({ dependencies: { react: '19.0.0', vite: '7.0.0' } })
     ).toBeUndefined()
@@ -248,6 +253,32 @@ describe('isNextApp', () => {
     expect(findFramework({ dependencies: { next: '16.5.3' } })).toEqual(['next', 'Next.js'])
     expect(isNextApp({ dependencies: { vike: '0.4.270' } })).toBe(false)
     expect(isNextApp({})).toBe(false)
+  })
+})
+
+describe('isNuxtApp', () => {
+  it("takes an app with nuxt, whose entries are Nuxt's, not a framework of React init sets up", () => {
+    const nuxt = { dependencies: { nuxt: '^4.7.1', vue: '^3.5.0' } }
+    expect(isNuxtApp(nuxt)).toBe(true)
+    expect(findFramework(nuxt)).toEqual(['nuxt', 'Nuxt'])
+    expect(findUnsupportedFramework(nuxt)).toBe('Nuxt')
+    expect(isNuxtApp({ dependencies: { vue: '^3.5.0' } })).toBe(false)
+  })
+})
+
+describe('isVikeApp, isReactRouterApp and isFrameworkApp', () => {
+  it('take an app of Vike and of React Router in framework mode, which init sets up in their entries', () => {
+    const vike = { dependencies: { vike: '0.5.1', 'vike-react': '0.6.35' } }
+    const reactRouter = { devDependencies: { '@react-router/dev': '8.5.5' } }
+    expect(isVikeApp(vike)).toBe(true)
+    expect(isVikeApp(reactRouter)).toBe(false)
+    expect(isReactRouterApp(reactRouter)).toBe(true)
+    // React Router as a library alone is a client-rendered app.
+    expect(isReactRouterApp({ dependencies: { 'react-router': '8.5.5' } })).toBe(false)
+    expect(isFrameworkApp(vike)).toBe(true)
+    expect(isFrameworkApp(reactRouter)).toBe(true)
+    expect(isFrameworkApp({ dependencies: { next: '16.5.3' } })).toBe(true)
+    expect(isFrameworkApp({ dependencies: { react: '19.3.1' } })).toBe(false)
   })
 })
 

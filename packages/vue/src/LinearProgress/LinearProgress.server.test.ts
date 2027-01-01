@@ -4,7 +4,7 @@ import { createSSRApp, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { darkTheme } from '@gild-ui/core/theme'
 import { extractPageStyles } from '@umber-style/core'
-import { styleCache } from '../engine'
+import { getStyleCache } from '../engine'
 import { ThemeProvider } from '../ThemeProvider'
 import { LinearProgress } from './LinearProgress'
 
@@ -18,7 +18,7 @@ describe('LinearProgress on a server', () => {
           ),
       })
     )
-    const { tag } = extractPageStyles(styleCache, html)
+    const { tag } = extractPageStyles(getStyleCache(), html)
     expect(tag).toMatch(/transform:translateX\(calc\(var\(--gild-value-\w+, 30%\) - 100%\)\)/)
     expect(tag).toMatch(/transform:translateX\(calc\(var\(--gild-value-\w+, 60%\) - 100%\)\)/)
   })

@@ -2,7 +2,7 @@ import { defineComponent, h, nextTick, ref } from 'vue'
 import { darkTheme } from '@gild-ui/core/theme'
 import { mountComponent, mountThemed, rulesOf } from '../testing/css'
 import { StyleSheet } from '..'
-import { styleCache } from '../engine'
+import { getStyleCache } from '../engine'
 import { ToggleButton } from './ToggleButton'
 import { ToggleButtonGroup } from './ToggleButtonGroup'
 import type { ToggleButtonValue } from './ToggleButtonGroupContext'
@@ -16,7 +16,7 @@ const buttons = () => [
 
 // The rules written for the selected buttons in an element: selectors below its classes.
 const childRulesOf = (element: Element) => {
-  const { css } = styleCache.extract()
+  const { css } = getStyleCache().extract()
   return Array.from(element.classList)
     .flatMap((name) => css.match(new RegExp(String.raw`\.${name} [^{]+\{[^}]*\}`, 'g')) ?? [])
     .join('')

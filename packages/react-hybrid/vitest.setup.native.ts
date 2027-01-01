@@ -1,5 +1,5 @@
 import { cleanup } from '@testing-library/react'
-import { resetForTests } from 'umber-style/testing'
+import { resetForTests } from '@umber-style/react-hybrid/testing'
 import { darkTheme } from '@gild-ui/core/theme'
 import { afterEach, beforeEach, vi } from 'vitest'
 import { forgetHosts } from '../react-native/vitest.react-native'

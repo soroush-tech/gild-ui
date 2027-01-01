@@ -3,7 +3,7 @@ import { defineComponent, h } from 'vue'
 import * as root from './index'
 import { StyleSheet, apply, at, useStyle } from './index'
 import { mountThemed, must, rulesOf } from './testing/css'
-import { styleCache } from './engine'
+import { getStyleCache } from './engine'
 
 const styles = StyleSheet.create({ hero: { objectFit: 'cover' } })
 const sheet = StyleSheet.create((theme) => ({
@@ -31,7 +31,7 @@ describe('apply and at', () => {
   it('at writes a key of a breakpoint as the media rule of the class', () => {
     const wrapper = mountThemed(() => h(Card))
     const [name] = must(wrapper.find('[data-testid="card"]').element).classList
-    expect(styleCache.extract().css).toContain(
+    expect(getStyleCache().extract().css).toContain(
       `@media (width >= 840px){.${name}{column-gap:20px;}}`
     )
   })

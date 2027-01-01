@@ -1,32 +1,10 @@
-/**
- * Syntax-highlighting tokens for `CodeBlock` - mapped onto highlight.js token classes.
- * Not part of design-system's own scales; the `themeTypes.ts` of each markdown package augments
- * `@gild-ui/core/internal` so `theme.syntax` is available wherever that
- * package is imported. Merge one of the presets below into your theme via
- * `createTheme(darkTheme, { syntax: syntaxDark })`, or supply your own.
- */
-export interface ThemeSyntax {
-  /** Default code text - plain identifiers, operators, punctuation. */
-  base: string
-  /** Keywords, built-ins, types, literals, selector tags. */
-  keyword: string
-  /** Strings, template literals, regular expressions. */
-  string: string
-  /** Numbers, symbols, links. */
-  number: string
-  /** Function / class titles, section headings, attributes. */
-  title: string
-  /** Fields, constants, and property keys. */
-  constant: string
-  /** Type and class names. */
-  type: string
-  /** Comments and quotes - rendered dimmed and italic. */
-  comment: string
-  /** Markup tags/names, meta, variables, deletions. */
-  tag: string
-  /** Font family for the code surface - independent of `theme.fonts.mono`. */
-  font: string
-}
+import type { ThemeSyntax } from '@gild-ui/core/syntax'
+
+// The presets of `theme.syntax` the markdown packages export. The type is the core's
+// (`@gild-ui/core/syntax`), declared once for the three markdown packages; it is re-exported here so
+// each package's `CodeBlock` entry names it beside the presets. Merge one of them into your theme via
+// `createTheme(darkTheme, { syntax: syntaxDark })`, or supply your own.
+export type { ThemeSyntax }
 
 const font = "'JetBrains Mono Variable', 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace"
 

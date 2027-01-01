@@ -1,0 +1,13 @@
+{
+  "package": "@gild-ui/vite-vue",
+  "entries": {
+    ".": {
+      "values": ["gild"],
+      "types": []
+    },
+    "./runtime": {
+      "values": ["compiled", "leaveOut"],
+      "types": ["CompiledStyles"]
+    }
+  }
+}

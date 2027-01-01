@@ -1,5 +1,5 @@
 import { createElement } from 'react'
-import { resetForTests } from 'umber-style/testing'
+import { resetForTests } from '@umber-style/react-hybrid/testing'
 import { createTheme, darkTheme } from '@gild-ui/core/theme'
 import { switchColors, switchMetrics } from '@gild-ui/shared/styles/Switch'
 import type { StyleTheme as SharedStyleTheme } from '@gild-ui/shared/theme/themes'

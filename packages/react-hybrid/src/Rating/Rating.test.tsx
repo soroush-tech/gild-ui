@@ -1,7 +1,7 @@
 import { createElement } from 'react'
 import { fireEvent, screen } from '@testing-library/react'
 import { darkTheme } from '@gild-ui/core/theme'
-import { resetForTests } from 'umber-style/testing'
+import { resetForTests } from '@umber-style/react-hybrid/testing'
 import { controls } from '#root/test/controls'
 import { platform } from '#root/test/platform'
 import { renderThemed } from '#root/test/render'

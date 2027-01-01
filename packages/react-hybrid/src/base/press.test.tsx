@@ -1,4 +1,3 @@
-import type { ComponentType } from 'react'
 import { fireEvent, screen } from '@testing-library/react'
 import { platform } from '#root/test/platform'
 import { renderThemed } from '#root/test/render'
@@ -6,8 +5,8 @@ import { styled } from '../style/styled'
 import { BasePressable, BaseText } from '.'
 
 // The press contract of `BasePressable` and the link form of `BaseText`, as a component styles them.
-const Press = styled(BasePressable)() as unknown as ComponentType<Record<string, unknown>>
-const Label = styled(BaseText)() as unknown as ComponentType<Record<string, unknown>>
+const Press = styled(BasePressable)()
+const Label = styled(BaseText)()
 
 /** Holds a key back: the web's key event; a phone's hardware key event has nothing to hold back. */
 const prevent = (event: { preventDefault?: () => void }) => event.preventDefault?.()

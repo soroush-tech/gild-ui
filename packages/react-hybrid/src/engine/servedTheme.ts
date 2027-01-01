@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { getEngine } from 'umber-style/react'
+import { getEngine } from '@umber-style/react'
 import type { Theme } from '@gild-ui/shared/theme/themes'
 import type { UseServedTheme, WarnIfUnconfigured } from './types'
 

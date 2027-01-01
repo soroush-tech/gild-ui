@@ -1,0 +1,13 @@
+{
+  "package": "@gild-ui/nuxt",
+  "entries": {
+    ".": {
+      "values": ["default"],
+      "types": ["ModuleOptions", "ThemeScriptOptions"]
+    },
+    "./cookie": {
+      "values": ["themeCookie"],
+      "types": []
+    }
+  }
+}

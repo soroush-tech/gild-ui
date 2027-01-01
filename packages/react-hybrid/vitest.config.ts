@@ -22,7 +22,7 @@ const phone: Plugin = {
   async resolveId(source, importer, options) {
     if (source === 'react-native') return standIn
     if (source === 'react-native-svg') return svgStandIn
-    if (source === 'umber-style/react-native/animated') return animatedStandIn
+    if (source === '@umber-style/react-native/animated') return animatedStandIn
     if (source === 'react-native-reanimated' || source === 'react-native-worklets') {
       return reanimatedStandIn
     }
@@ -34,12 +34,9 @@ const phone: Plugin = {
       const web = await this.resolve(source, importer, { ...options, skipSelf: true })
       return web?.id.replace(/react-hybrid-layout(\.[cm]?js)$/, 'react-native-layout$1') ?? null
     }
-    if (source === 'umber-style/react-hybrid') {
-      const binding = await this.resolve('umber-style/react-native', importer, {
-        ...options,
-        skipSelf: true,
-      })
-      return binding?.id.replace(/react-native(\.[cm]?js)$/, 'react-hybrid-native$1') ?? null
+    if (source === '@umber-style/react-hybrid') {
+      const web = await this.resolve(source, importer, { ...options, skipSelf: true })
+      return web?.id.replace(/index(\.[cm]?js)$/, 'index.native$1') ?? null
     }
     return null
   },

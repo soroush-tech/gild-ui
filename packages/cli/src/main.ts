@@ -1,7 +1,8 @@
-import { APP_PACKAGE, APP_PACKAGE_VERSION } from './designSystemPackage'
+import { APP_PACKAGE_VERSION } from './designSystemPackage'
 import { parseArgs } from 'node:util'
+import { formatLibraries, runAdd } from './add/add'
 import { runCreate } from './create/create'
-import { LIBRARY_NAMES, type Library } from './create/libraries'
+import { LIBRARY_NAMES, UIS, type Library } from './create/libraries'
 import { PACKAGE_MANAGERS } from './create/packageManager'
 import { RENDERINGS, STARTERS, type Rendering } from './create/starters'
 import { LAYOUTS, type Layout } from './create/workspace'
@@ -19,9 +20,10 @@ const BIN = 'npx @gild-ui/cli'
 export const USAGE = `Usage: ${BIN} <command> [options]
 
 Commands:
-  init            set up ${APP_PACKAGE} in the React app in this folder
+  init            set up Gild UI in the React or Vue app in this folder
   create [name]   start a new app on Gild UI, in a new folder
   migrate         move the app in this folder to the latest Gild UI, step by step
+  add <name>      add a library to the app in this folder, once it is on Gild UI
 
 Each shows every change first, and writes nothing until you say yes.
 For a command's options, run it with --help: ${BIN} create --help
@@ -35,9 +37,14 @@ export const HELP: Readonly<Record<string, string>> = {
 
 Sets Gild UI up in the React app in this folder, or in a workspace's root that holds
 one app: @gild-ui/react; in an app of Next.js's App Router, @gild-ui/next too, with the
-theme in its root layout and its instrumentation; or in an app of React Native that runs on
-the web too (react-dom), @gild-ui/react-hybrid. It shows every change first, and writes
-nothing until you say yes.
+theme in its root layout and its instrumentation; in a Vike app, in its renderer
+(vike-react's +Wrapper and +headHtmlEnd) and +onCreateGlobalContext; in a React Router
+app in framework mode, in its root route; or in an app of React Native that runs on the web
+too (react-dom), @gild-ui/react-hybrid. In a Vue app, @gild-ui/vue: in a Vike app of vike-vue
+(+headHtmlEnd, +onCreateApp, +Layout.vue), an app rendered in the browser (its createApp entry
+and root component), an Astro app with @astrojs/vue (its config and a middleware), or a Nuxt
+app, with @gild-ui/nuxt (its config, app.vue and a plugin). It shows every change first, and
+writes nothing until you say yes.
 
 Options:
   -y, --yes               apply without asking
@@ -63,8 +70,9 @@ It runs no git: committing the result is yours. Run it again after: an app that 
 version has nothing to change.
 
 Exit codes: 0 applied, nothing left for you; 2 applied, items left for you; 3 nothing to
-migrate; 1 refused, or failed and was taken back (or a wrong command line). With --dry-run: 0
-when there is something to do, 3 when there is not.
+migrate; 1 refused, or failed and was taken back (or a wrong command line). A dry run or a
+preview exits as the run would: 0 nothing would be left for you, 2 items would be, 3 nothing
+to migrate.
 
 Options:
   -y, --yes               apply without asking
@@ -79,6 +87,31 @@ Options:
 Example:
   ${BIN} migrate --dry-run
 `,
+  add: `Usage: ${BIN} add <name> [options]
+
+Adds one library to the app in this folder, an app already on Gild UI (set up by create or init),
+or to the one app on Gild UI in a workspace's root: the library installed with the app's package
+manager, a file of its own where the app has none, and its provider inside init's Providers in
+their standard shape. A file the app has is never overwritten, and Providers of another shape are
+left as they are: it prints the lines to add. It shows every change first, and writes nothing until
+you say yes. It runs no git; a second run changes nothing.
+
+Libraries:
+${formatLibraries()}
+Exit codes: 0 added, nothing left for you; 2 added, lines left for you to add; 3 nothing to
+add; 1 refused, or failed and was taken back, or the install failed (or a wrong command line). A
+dry run or a preview exits as the run would.
+
+Options:
+  -y, --yes               apply without asking
+      --dry-run           show the changes and exit
+      --json              print the run as one JSON object on stdout, and nothing else there;
+                          it never asks, so without --yes it is a preview
+  -h, --help              show this help
+
+Example:
+  ${BIN} add tanstack-query
+`,
   create: `Usage: ${BIN} create [name] [options]
 
 Starts a new app on Gild UI in ./<name>, my-app when it is not given: a new folder, or
@@ -90,15 +123,18 @@ Options:
       --dry-run           show the files and exit
       --title <text>      what the app's pages call it: the name when not given
       --framework <name>  the app's framework: ${[`${defaultFramework} (the default)`, ...otherFrameworks].join(', ')}
+      --ui <name>         react (the default) or vue: with no --framework, the first framework of
+                          that UI (vike-vue for vue), or the ones the question offers
       --ts, --js          TypeScript (the default) or JavaScript
       --pm <name>         the package manager: npm, pnpm, yarn or bun; the one that ran create
                           when not given
       --layout <name>     workspace (the default): the app in apps/web, with room for more
                           apps and services; or standalone: the app alone
       --render <name>     how pages render: isomorphic (the default), ssr, ssg, or spa, which
-                          React Router writes
-      --with <names>      the libraries to add, by comma: ${LIBRARY_NAMES.join(', ')}; not on an
-                          ssg or Next.js app, which take none yet
+                          React Router and Vue Router write; Nuxt renders on a server (ssr)
+      --with <names>      the libraries to add, by comma: ${LIBRARY_NAMES.join(', ')}; each of
+                          its UI (pinia and vee-validate are Vue's; tanstack-query and msw, both);
+                          not on an ssg or Next.js app, which take none yet
       --scheme <name>     the default color scheme: light (the default) or dark
       --sample-data       add a list of sample items, and a page for each
       --tag <tag>         the Gild UI version the app gets: alpha or rc (that tag's version on
@@ -109,6 +145,7 @@ Options:
 Examples:
   ${BIN} create my-app
   ${BIN} create my-app --yes --js --sample-data
+  ${BIN} create my-app --ui vue --with pinia,tanstack-query
 `,
 }
 
@@ -125,6 +162,7 @@ const OPTIONS = {
   to: { type: 'string' },
   json: { type: 'boolean' },
   framework: { type: 'string' },
+  ui: { type: 'string' },
   title: { type: 'string' },
   ts: { type: 'boolean' },
   js: { type: 'boolean' },
@@ -140,9 +178,11 @@ const OPTIONS = {
 /** The options only one command takes. */
 const OWN_OPTIONS: Record<string, readonly string[]> = {
   init: ['force'],
-  migrate: ['to', 'json'],
+  migrate: ['to'],
+  add: [],
   create: [
     'framework',
+    'ui',
     'title',
     'ts',
     'js',
@@ -163,10 +203,13 @@ function findMisuse(command: string, extra: string[], used: string[]): string | 
     if (option) return `--${option} is an option of ${other}, not of ${command}.`
   }
   const shared = ['scheme', 'tag'].find((name) => used.includes(name))
-  if (command === 'migrate' && shared) {
-    return `--${shared} is an option of init and create, not of migrate.`
+  if ((command === 'migrate' || command === 'add') && shared) {
+    return `--${shared} is an option of init and create, not of ${command}.`
   }
-  const maxPositionals = command === 'create' ? 1 : 0
+  if (command !== 'migrate' && command !== 'add' && used.includes('json')) {
+    return `--json is an option of migrate and add, not of ${command}.`
+  }
+  const maxPositionals = command === 'create' || command === 'add' ? 1 : 0
   return extra.length > maxPositionals
     ? `Unknown command: ${command} ${extra.join(' ')}`
     : undefined
@@ -179,9 +222,13 @@ const readLibraries = (names: string | undefined) =>
     .map((name) => name.trim())
     .filter(Boolean)
 
+/** The UIs, as the names an option's value is checked against. */
+const UI_NAMES: readonly string[] = UIS
+
 /** The options whose values are checked. */
 interface OptionValues {
   scheme?: string
+  ui?: string
   ts?: boolean
   js?: boolean
   render?: string
@@ -192,13 +239,14 @@ interface OptionValues {
 
 /** Why an option's value is wrong, or `undefined` when every one is right. */
 function findValueRefusal(
-  { scheme, ts, js, render, layout, pm, tag }: OptionValues,
+  { scheme, ui, ts, js, render, layout, pm, tag }: OptionValues,
   libraries: readonly string[] | undefined
 ): string | undefined {
   if (scheme !== undefined && scheme !== 'light' && scheme !== 'dark') {
     return `--scheme is light or dark, not ${scheme}.`
   }
   if (ts && js) return '--ts and --js do not go together: give one.'
+  if (ui !== undefined && !UI_NAMES.includes(ui)) return `--ui is ${UIS.join(' or ')}, not ${ui}.`
   const unknownLibrary = libraries?.find((name) => !LIBRARY_NAMES.includes(name as Library))
   if (unknownLibrary !== undefined) {
     return `--with takes ${LIBRARY_NAMES.join(', ')}, not ${unknownLibrary}.`
@@ -282,6 +330,8 @@ async function runCommandLine(
         name: extra[0],
         title: values.title,
         framework: values.framework,
+        // The UI create writes: the one of its own list that --ui names.
+        ui: UIS.find((name) => name === values.ui),
         isTypeScript,
         // The package manager create runs: the one of its own list that --pm names, never the text
         // as typed.
@@ -297,6 +347,9 @@ async function runCommandLine(
       },
       io
     )
+  }
+  if (command === 'add') {
+    return runAdd({ name: extra[0], isConfirmed, isDryRun, isJson: Boolean(values.json) }, io)
   }
   if (command === 'migrate') {
     // Loaded only for migrate: its steps carry a source parser that init and create do not need.

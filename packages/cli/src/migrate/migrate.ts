@@ -140,11 +140,13 @@ function readLockfiles(root: string): string {
   }).join()
 }
 
-/** The exit code of a run: see the command's help. */
+/**
+ * The exit code of a run: see the command's help. A plan exits as the run that applies it would, as
+ * its items are the same: `2` when items are left for a person, so a dry run tells a script too.
+ */
 function getExitCode({ status, error, steps }: MigrationReport): number {
   if (status === 'nothing') return 3
-  if (status === 'planned') return 0
-  if (status !== 'applied' || error) return 1
+  if ((status !== 'applied' && status !== 'planned') || error) return 1
   return steps.some((step) => step.items.length > 0) ? 2 : 0
 }
 

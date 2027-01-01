@@ -238,7 +238,7 @@ The types of 'palette.brand' are incompatible between these types.
 
 So the provider of the app is where a missing registration shows, not the first component that reads a custom token. The same holds for `ThemeProvider` of `@gild-ui/vue` and `@gild-ui/react-native`.
 
-**The server theme.** A server component has no provider above it to read, so the app gives the engine one theme for it, once, in its setup module: `configure({ serverTheme: themes.light })` from `@gild-ui/react/engine` (see [the engine entry](./engine.md)). `serverTheme` is the theme of anything with no provider above it, on the server and in the browser: server components, a client component with no provider, and the first render of the page. The setup module is its own file next to the themes (`src/theme/setup.ts`), and each entry of the app that runs first calls its `setup()`; `defineThemes` only defines the themes: it records nothing.
+**The server theme.** A server component has no provider above it to read, so the app gives the engine one theme for it, once, in its setup module: `configure({ serverTheme: themes.light })` from `@gild-ui/react/engine` (see [the engine entry](./engine.md)). `serverTheme` is the theme of anything with no provider above it, on the server and in the browser: server components, a client component with no provider, and the first render of the page. The setup module is its own file next to the themes (`src/theme/setup.ts`), which calls its `setup()` as it loads, and each entry of the app that runs first imports it before any other import; `defineThemes` only defines the themes: it records nothing.
 
 Pass the themes to `ThemeProvider` as usual: the tokens are CSS variables, so the page's theme decides their values, and `components` and `defaults` are read from the server theme. The engine then holds one theme for every render outside a provider. It is always your server theme, never the built-in one, so a server component reads the keys only your themes have (`useTheme().chart.grid`). `ThemeProvider` is a client component: a server component does not render it, and needs no provider.
 
@@ -354,6 +354,7 @@ export function ThemeSwitch() {
 - **The theme from your own state.** `theme="dark"` beside `themes` shows that name and ignores the switch: `useSwitchTheme()` gives that name after mount, and follows the prop when it changes; with the prop removed the provider shows the stored choice again.
 - **An area of its own.** A provider inside another one with `themes` follows the page (`{ light: dark, dark: light }` is an area in the opposite colours); with a `switchKey` it has a switch of its own, which `useSwitchTheme('panel')` reads and sets.
 - **A page rendered only in the browser** has no server HTML for the script to run in: the provider applies the stored choice as it mounts, before the first paint.
+- **The theme the visitor chose, on the server.** A page rendered for each request can render the chosen theme, not the default: `themeCookie()` of `@gild-ui/react/cookie` in `configure` keeps each choice in a cookie too, `withThemeCookies` of `@gild-ui/react/server` runs the render with the request's `Cookie` header, and `themeAttributes` of `@gild-ui/react/ThemeScript` puts the choice on `<html>` ([the server entry](./server.md#withthemecookies-the-theme-the-visitor-chose); on Next.js, [`@gild-ui/next/cookie`](./next.md#theme-cookies)). `name` is then the chosen one from the first render.
 
 The same holds for `@gild-ui/vue` (`useSwitchTheme` in `setup`, its `name` a ref), `@gild-ui/react-native` (the choice is kept in memory, and there is no page to paint before, so no `ThemeScript`) and `@gild-ui/react-hybrid` (`ThemeScript` renders nothing on a phone).
 
@@ -377,7 +378,7 @@ With the themes registered, `<Button color="brand-primary" size="xl">`, `<View b
 
 `createTheme` takes a new key on `palette`, `sizes`, `background`, `text`, `border`, `radii`, `fonts` and `space`, and a new top-level scale. A new key on another scale (`typography`, `zOrder`, `borderWidths`, ...) goes on the base the theme is built from: `createTheme({ ...lightTheme, typography: { ...lightTheme.typography, display: { element: 'h1', fontSize: 9 } } }, {...})`. A new palette color is a whole `PaletteEntry` - components read `.main` and `.contrastText` - and the types ask for all four fields.
 
-The scale interfaces (`ThemePalette`, `ThemeSizes`, ...) stay open to declaration merging on `@gild-ui/core/theme`, for what has no registered theme to read: a library that adds a theme key for its components (as `@gild-ui/react-markdown` adds `theme.syntax`), and the breakpoint names below. An app does not need them.
+The scale interfaces (`ThemePalette`, `ThemeSizes`, ...) stay open to declaration merging on `@gild-ui/core/theme`, for what has no registered theme to read: a library that adds a theme key for its components (as `@gild-ui/react-markdown` adds `theme.mermaid`; the markdown packages' shared `theme.syntax` is declared once in `@gild-ui/core/syntax`), and the breakpoint names below. An app does not need them.
 
 ## Reading the theme and the window
 

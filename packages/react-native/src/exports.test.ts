@@ -10,21 +10,36 @@ const modules = await loadEntries(phone, (file) => import(file))
 
 // What an entry of the web has and this one does not. The web's own: the focus, scroll and aria
 // bookkeeping of its modal, its engine's style sheet and the cache that writes it, and the script that
-// applies the stored theme before a page's first paint, and its text (a phone has no page to paint), and
-// the class of a theme for the page's root element (a phone has no class).
+// applies the stored theme before a page's first paint, its text and the attributes of `<html>` (a phone
+// has no page to paint), and the class of a theme for the page's root element (a phone has no class).
 const left: Record<string, Names> = {
   '.': {
-    values: ['Global', 'LayoutProvider', 'ThemeScript', 'themeClass', 'themeScript'],
+    values: [
+      'Global',
+      'LayoutProvider',
+      'ThemeScript',
+      'themeAttributes',
+      'themeClass',
+      'themeScript',
+    ],
     types: [
       'CSSObject',
       'LayoutProviderProps',
       'LiveValue',
+      'ThemeChoices',
       'ThemeScriptOptions',
       'ThemeScriptProps',
     ],
   },
   './engine': {
-    values: ['CacheProvider', 'createCache', 'globalStyles', 'setNonceSource', 'styleCache'],
+    values: [
+      'CacheProvider',
+      'createCache',
+      'getStyleCache',
+      'globalStyles',
+      'setNonceSource',
+      'styleCache',
+    ],
     types: ['CachePlugin', 'ThemeRefs'],
   },
   './Modal': {

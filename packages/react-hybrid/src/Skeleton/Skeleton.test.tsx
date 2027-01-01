@@ -1,4 +1,4 @@
-import { resetForTests } from 'umber-style/testing'
+import { resetForTests } from '@umber-style/react-hybrid/testing'
 import { darkTheme } from '@gild-ui/core/theme'
 import {
   skeletonMirroredSweepSteps,

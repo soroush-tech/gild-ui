@@ -1,13 +1,15 @@
-// Where an app calls `setup()` (the module that configures the engine, once for the whole program)
-// before anything renders: the entry of each framework that runs first. Pure text work with no
-// parser, as rootEdit.ts: a file that is not the standard shape is never edited, its lines are
-// printed for the developer to add. Nothing here overwrites a file.
+// Where an app runs `setup` (the module that configures the engine, once for the whole program,
+// and calls `setup()` itself as it loads) before anything renders: the entry of each framework that
+// runs first, which imports it before any other module, or a hook of the framework that calls
+// `setup()` before the app renders (Vike's `+onCreateGlobalContext`, Next.js's `register()`). Pure
+// text work with no parser, as rootEdit.ts: a file that is not the standard shape is never edited,
+// its lines are printed for the developer to add. Nothing here overwrites a file.
 import { posix } from 'node:path'
 import { compareText } from '../compareText'
 import { findFramework, getDependency, type PackageJson } from '../detect/detect'
 import { compareVersions, readRangeMinimum } from '../migrate/versions'
 import { readExtensionStyle, toImportSpecifier } from './importPath'
-import { insertImport, isRootSource } from './rootEdit'
+import { insertFirstImport, isFirstImport, isRootSource } from './rootEdit'
 
 /** What the wiring does, and what it leaves to the developer, by each file's path from the app's root. */
 export interface Wiring {
@@ -32,20 +34,35 @@ const isWired = (source: string, specifier: string) =>
 
 const importOf = (specifier: string) => `import { setup } from '${specifier}'`
 
-/** The lines a developer adds by hand: the import and the call. */
-const linesFor = (specifier: string) => `${importOf(specifier)}\n\nsetup()`
+/** The import that runs the setup module: the module calls `setup()` itself as it loads. */
+const runImportOf = (specifier: string) => `import '${specifier}'`
+
+/** Why the import comes first, for a developer who adds it by hand. */
+const FIRST =
+  'as its first import, before any other: the modules it imports run after it, so the engine is configured before any of them styles'
 
 /**
- * The file with the import of `setup` after its last import, and the call after that: the first
- * thing the file does. The file itself when it already imports the module.
+ * The file with the import that runs the setup module as its first import, so the engine is
+ * configured before any module the file imports runs. The file itself when it already imports the
+ * module.
  */
-export function addSetupCall(source: string, specifier: string): string {
+export function addSetupImport(source: string, specifier: string): string {
   if (isWired(source, specifier)) return source
-  const imported = insertImport(source, importOf(specifier))
-  const lineEnd = imported.indexOf('\n', imported.indexOf('import { setup } from'))
-  const end = lineEnd === -1 ? imported.length : lineEnd
-  const semicolon = imported.slice(0, end).endsWith(';') ? ';' : ''
-  return `${imported.slice(0, end)}\n\nsetup()${semicolon}${imported.slice(end)}`
+  return insertFirstImport(source, runImportOf(specifier))
+}
+
+/**
+ * What to tell the developer when `source` (the file at `path`) imports the setup module, but not
+ * first: the form an earlier init wrote, `setup()` called below the imports, which runs after every
+ * module the file imports. `undefined` when it imports it first, or not at all.
+ */
+export function describeLateSetup(
+  path: string,
+  source: string,
+  specifier: string
+): string | undefined {
+  if (!isWired(source, specifier) || isFirstImport(source, specifier)) return undefined
+  return `${path} imports ${specifier} below other imports, so the modules it imports first run before the engine is configured, and one that styles as it loads (StyleSheet.create at its top) makes setup() throw. Move the import of ${specifier} to the top of the file, as ${runImportOf(specifier)}; once that module calls setup() at its end, the call of setup() below the imports can go.`
 }
 
 // `export function name(...) {`, `export async function name(...): void {` and
@@ -74,7 +91,7 @@ export function addSetupToFunction(
   const closing = source[brace] === '}' ? '\n' : ''
   const edited = `${source.slice(0, brace)}\n${indentation}setup()${semicolon}${closing}${source.slice(brace)}`
   if (!/^import\b/m.test(source)) return `${importOf(specifier)}\n\n${edited}`
-  return insertImport(edited, importOf(specifier))
+  return insertFirstImport(edited, importOf(specifier))
 }
 
 const depth = (path: string) => path.split('/').length
@@ -128,6 +145,20 @@ class Writer {
     }
   }
 
+  /**
+   * Gives the entry `path` the import that runs the setup module, as its first import. An entry
+   * that imports it below other imports, as an earlier init wrote it, is left as it is, with a note
+   * on moving it up.
+   */
+  editEntry(path: string): void {
+    const before = this.app.readFile(path)!
+    const specifier = this.specifier(path, before)
+    const after = addSetupImport(before, specifier)
+    if (after !== before) this.wiring.edits.push({ path, before, after })
+    const late = describeLateSetup(path, before, specifier)
+    if (late) this.manual(path, late)
+  }
+
   manual(path: string, text: string): void {
     this.wiring.manual.push({ path, text })
   }
@@ -152,14 +183,14 @@ function wireVike(writer: Writer, files: string[]): void {
     if (hooks.length > 1 || /\.(?:server|client)\.[^.]+$/.test(hook)) {
       writer.manual(
         hook,
-        `The engine is configured once for the whole program, on the server and in the browser, so one +onCreateGlobalContext file with no .server or .client in its name calls setup():\n\n${linesFor(writer.specifier(hook))}${hookLines}`
+        `The engine is configured once for the whole program, on the server and in the browser, so one +onCreateGlobalContext file with no .server or .client in its name calls setup():\n\n${importOf(writer.specifier(hook))}${hookLines}`
       )
       return
     }
     writer.edit(
       hook,
       (source, specifier) => addSetupToFunction(source, 'onCreateGlobalContext', specifier),
-      `Call setup() in onCreateGlobalContext, in ${hook}:\n\n${linesFor('<specifier>')}${hookLines}`
+      `Call setup() in onCreateGlobalContext, in ${hook}:\n\n${importOf('<specifier>')}${hookLines}`
     )
     return
   }
@@ -169,7 +200,7 @@ function wireVike(writer: Writer, files: string[]): void {
   if (anchor === undefined) {
     writer.manual(
       'package.json',
-      `Add a +onCreateGlobalContext.${writer.extension} next to your global Vike files, which calls setup() on the server and in the browser:\n\n${linesFor(writer.specifier('src/pages/+onCreateGlobalContext.ts'))}${hookLines}`
+      `Add a +onCreateGlobalContext.${writer.extension} next to your global Vike files, which calls setup() on the server and in the browser:\n\n${importOf(writer.specifier('src/pages/+onCreateGlobalContext.ts'))}${hookLines}`
     )
     return
   }
@@ -213,7 +244,7 @@ function wireNextInstrumentation(
     writer.edit(
       instrumentation,
       (source, specifier) => addSetupToFunction(source, 'register', specifier),
-      `Call setup() first in register(), in ${instrumentation}:\n\n${linesFor('<specifier>')}\n\nexport function register() {\n  setup()\n}`
+      `Call setup() first in register(), in ${instrumentation}:\n\n${importOf('<specifier>')}\n\nexport function register() {\n  setup()\n}`
     )
   } else {
     const path = `${base}instrumentation.${writer.extension}`
@@ -233,12 +264,12 @@ export function register()${writer.types} {
     new RegExp(String.raw`^${base}instrumentation-client\.[cm]?[jt]s$`)
   )
   if (client) {
-    writer.edit(client, addSetupCall, `Call setup() in ${client}:\n\n${linesFor('<specifier>')}`)
+    writer.editEntry(client)
   } else if (!hasClientInstrumentation(packageJson)) {
-    const providers = linesFor(writer.specifier(`${base}app/Providers.tsx`))
+    const providers = runImportOf(writer.specifier(`${base}app/Providers.tsx`))
     writer.manual(
       'package.json',
-      `This Next.js version does not run instrumentation-client (15.3 or later does), so call setup() in the root client component of the app (the one with 'use client' that renders ThemeProvider), before anything renders:
+      `This Next.js version does not run instrumentation-client (15.3 or later does), so the root client component of the app (the one with 'use client' that renders ThemeProvider) imports the setup module, ${FIRST}:
 
 ${providers}`
     )
@@ -246,10 +277,9 @@ ${providers}`
     const path = `${base}instrumentation-client.${writer.extension}`
     writer.create(
       path,
-      `${importOf(writer.specifier(path))}
-
-// Next.js runs this file in the browser before the app hydrates.
-setup()
+      `// Next.js runs this file in the browser before the app hydrates: importing the setup module
+// configures the engine.
+${runImportOf(writer.specifier(path))}
 `
     )
   }
@@ -260,16 +290,12 @@ function wireNext(writer: Writer, files: string[], packageJson: PackageJson): vo
   wireNextInstrumentation(writer, files, packageJson, base)
   const [layout] = matching(files, new RegExp(String.raw`^${base}app/layout\.[jt]sx?$`))
   if (layout) {
-    writer.edit(
-      layout,
-      addSetupCall,
-      `Call setup() at the top of the root layout, ${layout}:\n\n${linesFor('<specifier>')}`
-    )
+    writer.editEntry(layout)
   } else {
-    const rootLayout = linesFor(writer.specifier(`${base}app/layout.tsx`))
+    const rootLayout = runImportOf(writer.specifier(`${base}app/layout.tsx`))
     writer.manual(
       'package.json',
-      `next build prerenders without calling register(), so the module every page loads calls setup() too: the root layout, or with the pages router pages/_app:\n\n${rootLayout}`
+      `next build prerenders without calling register(), so the module every page loads imports the setup module too, ${FIRST}: the root layout, or with the pages router pages/_app:\n\n${rootLayout}`
     )
   }
 }
@@ -319,11 +345,7 @@ function wireAstro(writer: Writer, files: string[]): void {
 function wireClient(writer: Writer, files: string[], app: WiringApp): void {
   const roots = files.filter((path) => isSource(path) && isRootSource(app.readFile(path)!))
   if (roots.length === 1) {
-    writer.edit(
-      roots[0],
-      addSetupCall,
-      `Call setup() before anything renders, in ${roots[0]}:\n\n${linesFor('<specifier>')}`
-    )
+    writer.editEntry(roots[0])
   } else {
     const found =
       roots.length === 0
@@ -331,15 +353,11 @@ function wireClient(writer: Writer, files: string[], app: WiringApp): void {
         : `More than one file starts your app (${roots.join(', ')}).`
     writer.manual(
       'package.json',
-      `${found} Call setup() before anything renders, in each file that runs first:\n\n${linesFor(writer.specifier('src/main.tsx'))}`
+      `${found} Import the setup module in each file that runs first, ${FIRST}:\n\n${runImportOf(writer.specifier('src/main.tsx'))}`
     )
   }
   for (const entry of matching(files, /(?:^|\/)entry-server\.[cm]?[jt]sx?$/)) {
-    writer.edit(
-      entry,
-      addSetupCall,
-      `Call setup() at the top of the server entry, ${entry}:\n\n${linesFor('<specifier>')}`
-    )
+    writer.editEntry(entry)
   }
 }
 
@@ -359,7 +377,7 @@ export function wireSetup(app: WiringApp, setupPath: string): Wiring {
   else if (framework) {
     writer.manual(
       'package.json',
-      `Call setup() before anything renders, in each entry of your app that runs first (on the server and in the browser):\n\n${linesFor(writer.specifier('src/entry.ts'))}`
+      `Import the setup module in each entry of your app that runs first (on the server and in the browser), ${FIRST}:\n\n${runImportOf(writer.specifier('src/entry.ts'))}`
     )
   } else wireClient(writer, files, app)
   return writer.wiring
@@ -418,11 +436,7 @@ export function wireTestEntries(app: WiringApp, setupPath: string): Wiring {
         writer.manual(path, `Call setup() first in ${path}:\n\nrequire('${specifier}').setup()`)
       }
     } else {
-      writer.edit(
-        path,
-        addSetupCall,
-        `Call setup() first in ${path}:\n\n${linesFor('<specifier>')}`
-      )
+      writer.editEntry(path)
     }
   }
   return writer.wiring

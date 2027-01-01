@@ -6,6 +6,7 @@
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { MigrationApp } from '#src/migrate/step'
+import { compareVersions } from '#src/migrate/versions'
 import { STEPS } from '../index'
 import { FAMILY } from '../gild-ui-0.3.0'
 import {
@@ -67,6 +68,9 @@ interface Fixture {
   chain: string[]
 }
 
+/** The steps up to this one: the later ones have fixtures of their own that take this step on the way. */
+const UP_TO_THIS = STEPS.filter(({ to }) => compareVersions(to.version, step.to.version) <= 0)
+
 const FIXTURES: Fixture[] = [
   { name: 'family', chain: ['gild-ui-0.4.0'] },
   { name: 'icon', chain: ['gild-ui-0.4.0'] },
@@ -87,7 +91,7 @@ const FIXTURES: Fixture[] = [
 
 describe.each(FIXTURES)('migrate over the fixture $name', ({ name, chain: ids }) => {
   const folder = join(ROOT, name)
-  const run = runFixture(folder, STEPS)
+  const run = runFixture(folder, UP_TO_THIS)
 
   if (process.env.UPDATE_FIXTURES) writeFixture(folder, run)
 
@@ -108,6 +112,6 @@ describe.each(FIXTURES)('migrate over the fixture $name', ({ name, chain: ids })
   })
 
   it('moves a copy through the runner in one run, and a second run changes nothing', async () => {
-    await expectRunnerMovesCopy(run, STEPS)
+    await expectRunnerMovesCopy(run, UP_TO_THIS)
   })
 })

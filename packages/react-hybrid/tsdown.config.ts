@@ -1,5 +1,4 @@
-import { readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, type UserConfig } from 'tsdown'
 
@@ -45,22 +44,6 @@ const keepUseClient = {
   },
 }
 
-// `@gild-ui/shared` names the engine's core (`@umber-style/core`), which this package does not depend
-// on: the root of `umber-style` re-exports it. The core stays external, and once built the code and the
-// declarations import it from `umber-style`, so neither names a package an app may not have.
-const core = '"@umber-style/core"'
-const coreThroughUmbrella = ({
-  chunks,
-}: {
-  chunks: ReadonlyArray<{ outDir: string; fileName: string }>
-}) => {
-  for (const { outDir, fileName } of chunks) {
-    const path = join(outDir, fileName)
-    const code = readFileSync(path, 'utf8')
-    if (code.includes(core)) writeFileSync(path, code.replaceAll(core, '"umber-style"'))
-  }
-}
-
 const common: UserConfig = {
   entry,
   format: ['esm', 'cjs'],
@@ -81,7 +64,6 @@ const common: UserConfig = {
     ),
   },
   plugins: [keepUseClient],
-  hooks: { 'build:done': coreThroughUmbrella },
   // The plugin above keeps the directives, so the bundler's warning about them says nothing new.
   inputOptions: {
     onLog(level, log, defaultHandler) {

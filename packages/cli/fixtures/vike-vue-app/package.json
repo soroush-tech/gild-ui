@@ -1,0 +1,19 @@
+{
+  "name": "vike-vue-app",
+  "scripts": {
+    "dev": "vike dev",
+    "build": "vike build",
+    "preview": "vike build && vike preview"
+  },
+  "dependencies": {
+    "vike": "0.5.1",
+    "vike-vue": "0.9.18",
+    "vue": "3.5.48"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.1.1",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.2"
+  },
+  "type": "module"
+}

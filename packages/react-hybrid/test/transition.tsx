@@ -1,6 +1,6 @@
 import { act, render, type RenderResult } from '@testing-library/react'
 import { createRef, type ComponentType, type ReactElement } from 'react'
-import { resetForTests } from 'umber-style/testing'
+import { resetForTests } from '@umber-style/react-hybrid/testing'
 import { darkTheme } from '@gild-ui/core/theme'
 import type { Theme } from '@gild-ui/shared/theme/themes'
 import type { TransitionProps } from '../src/hooks/useTransition'

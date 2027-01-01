@@ -1,5 +1,5 @@
 import '../bridge'
-import { configure as configureEngine } from '@umber-style/vue'
+import { configure as configureEngine, getEngine } from '@umber-style/vue'
 import type { Cache, CachePlugin } from '@umber-style/vue'
 import type { Theme } from '@gild-ui/shared/theme/themes'
 import {
@@ -8,7 +8,7 @@ import {
   type ConfigureOptionsOf,
   type ConfigureOwnProps,
 } from '@gild-ui/shared/engine/configureOptions'
-import styleCache from './styleCache'
+import libraryCache, { setEngineCache, setStyleCache } from './styleCache'
 
 export type ConfigureOptions<T = Theme> = ConfigureOptionsOf<T, Cache, CachePlugin>
 
@@ -24,5 +24,11 @@ export function configure<T extends Theme = Theme>(
 export function configure<T extends Theme = Theme>(
   options: Readonly<ConfigureOwnProps<T, Cache, CachePlugin>> = {}
 ) {
-  configureEngine(withDefaults(options, styleCache))
+  const engineOptions = withDefaults(options, libraryCache)
+  configureEngine(engineOptions)
+  // Given no cache, the engine makes one for a plugin that needs it (`compiled()`): `getStyleCache()`
+  // reads that one when it is called, else the cache given here, the library's own or the app's.
+  setEngineCache('cache' in engineOptions ? () => engineOptions.cache : () => getEngine().cache)
+  // `styleCache` (deprecated, removed in 0.6) as before: the library cache, or the one the engine made.
+  setStyleCache('cache' in engineOptions ? libraryCache : getEngine().cache)
 }

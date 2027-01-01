@@ -1,13 +1,13 @@
-import { createRef, type ComponentType } from 'react'
+import { createRef } from 'react'
 import { platform } from '#root/test/platform'
 import { renderThemed } from '#root/test/render'
 import { styled } from '../style/styled'
-import { focusSliderInput, SliderInput, type SliderInputProps } from '.'
+import { focusSliderInput, SliderInput } from '.'
 
 const Thumb = styled(SliderInput, { label: 'Thumb' })({
   position: 'absolute',
   opacity: 0,
-}) as unknown as ComponentType<SliderInputProps & Record<string, unknown>>
+})
 
 const handlers = () => ({ onKey: vi.fn(), onValue: vi.fn() })
 

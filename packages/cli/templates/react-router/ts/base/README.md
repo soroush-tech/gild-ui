@@ -14,7 +14,7 @@ between them with no reload.
 - `src/theme/themes.ts` holds the light and the dark theme: make them your own.
 - `src/components/SchemeSwitch.tsx` switches the theme with `useSwitchTheme`; the browser keeps the
   choice, and the app shows it as it starts.
-- `src/theme/setup.ts` configures the engine once, with the theme the app starts in; `src/main.tsx` runs it first.
+- `src/theme/setup.ts` configures the engine once, with the theme the app starts in; `src/main.tsx` imports it first, before any other module.
 <!-- @if sample-data && (tanstack-query || swr) -->
 - `src/pages/items/` lists the sample items of `src/data/items.ts`, and `src/pages/item/` shows one: both read them through `src/data/api.ts`.
 <!-- @elif sample-data -->

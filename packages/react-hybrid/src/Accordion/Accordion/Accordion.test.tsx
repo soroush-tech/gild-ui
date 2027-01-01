@@ -1,4 +1,3 @@
-import type { ComponentType } from 'react'
 import { darkTheme } from '@gild-ui/core/theme'
 import { platform } from '#root/test/platform'
 import { renderThemed } from '#root/test/render'
@@ -13,8 +12,8 @@ import type { AccordionTransitionProps } from '@gild-ui/react-core/Accordion/Acc
 const { faint } = StyleSheet.create({ faint: { opacity: 0.5 } })
 
 // A text with no look of its own, which takes the accordion's.
-const Words = styled(BaseText)() as unknown as ComponentType<Record<string, unknown>>
-const Box = styled(BaseView)() as unknown as ComponentType<Record<string, unknown>>
+const Words = styled(BaseText)()
+const Box = styled(BaseView)()
 
 const button = { button: { 'data-testid': 'button' } }
 

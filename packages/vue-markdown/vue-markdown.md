@@ -26,7 +26,7 @@ import them; this package walks the same tree itself.
 - **No package re-exports another, and no React.** As `@gild-ui/vue` does, this package _imports_ those
   modules (`@gild-ui/shared` is a dependency, its types compiled into the declarations by
   `tsdown.config.ts`), and gets the parser libraries through it. `markdown/codeBlockSyntax` (the CSS of the highlight tokens) and `markdown/codeBlockData`
-  (`ThemeSyntax`, `syntaxDark`, `syntaxLight`) are shared the same way. It has no React in its dependencies,
+  (`syntaxDark`, `syntaxLight`, and the core's `ThemeSyntax`) are shared the same way. It has no React in its dependencies,
   sources, tests or built files: the guard `vue-without-react` of `packages/contract` holds it.
 - **The tree walker is `src/Preview/render.ts`**: one function for each kind of node, `h` of Vue, and
   the `slotProps` of the element merged over its defaults. A new element is a case of `renderElement`.
@@ -46,8 +46,9 @@ compared, and why, is written at the top of the file. A new element adds a docum
 
 ## The theme
 
-`MarkdownPreview` and `CodeBlock` are registered on `ThemeComponents` of `@gild-ui/vue`, and `theme.syntax`
-on the core's `Theme`, by one pair of `declare module` blocks in `src/themeTypes.ts`, which every entry imports. A
+`MarkdownPreview` and `CodeBlock` are registered on `ThemeComponents` of `@gild-ui/vue` by one `declare module`
+block in `src/themeTypes.ts`, which every entry imports; the file also imports `@gild-ui/core/syntax`, the core's
+declaration of `theme.syntax`, which the three markdown packages share. A
 theme that renders `CodeBlock` must merge `syntaxDark` or `syntaxLight`. `type-tests/augmentation.ts` holds
 the wiring through the built declarations; `type-tests/same-api-markdown` of `packages/contract` holds the props
 to the React package's.

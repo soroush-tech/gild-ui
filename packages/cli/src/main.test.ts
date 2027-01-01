@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest'
 import { APP_PACKAGE_VERSION } from './designSystemPackage'
+import { runAdd } from './add/add'
 import { runCreate } from './create/create'
 import { runInit } from './init'
 import { runMigrate } from './migrate/migrate'
@@ -12,6 +13,10 @@ import { createTestIo } from './testApp'
 vi.mock('./init', () => ({ runInit: vi.fn(async () => 0) }))
 vi.mock('./migrate/migrate', () => ({ runMigrate: vi.fn(async () => 0) }))
 vi.mock('./create/create', () => ({ runCreate: vi.fn(async () => 0) }))
+vi.mock('./add/add', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./add/add')>()),
+  runAdd: vi.fn(async () => 0),
+}))
 
 const DESIGN_SYSTEM = { name: '@gild-ui/react' }
 
@@ -176,7 +181,19 @@ describe('main', () => {
     expect(await runMain('create', '--with', 'msw,redux')).toMatchObject({
       code: 1,
       output:
-        '--with takes tanstack-query, swr, msw, zustand, jotai, redux-toolkit, react-hook-form, not redux.\n',
+        '--with takes tanstack-query, swr, msw, zustand, jotai, redux-toolkit, pinia, react-hook-form, vee-validate, not redux.\n',
+    })
+  })
+
+  it('takes a UI, and refuses one create does not know', async () => {
+    await runMain('create', '--ui', 'vue')
+    expect(runCreate).toHaveBeenLastCalledWith(
+      expect.objectContaining({ ui: 'vue' }),
+      expect.anything()
+    )
+    expect(await runMain('create', '--ui', 'svelte')).toMatchObject({
+      code: 1,
+      output: '--ui is react or vue, not svelte.\n',
     })
   })
 
@@ -293,5 +310,51 @@ ${HELP.migrate}`,
 ${HELP.init}`,
     })
     expect(await runMain('migrate', 'now')).toMatchObject({ code: 1 })
+  })
+
+  it('runs add with its options, and describes it', async () => {
+    const { code, io } = await runMain('add', 'msw', '-y', '--dry-run', '--json')
+    expect(code).toBe(0)
+    expect(runAdd).toHaveBeenLastCalledWith(
+      { name: 'msw', isConfirmed: true, isDryRun: true, isJson: true },
+      io
+    )
+    await runMain('add')
+    expect(runAdd).toHaveBeenLastCalledWith(
+      { name: undefined, isConfirmed: false, isDryRun: false, isJson: false },
+      expect.anything()
+    )
+    expect(await runMain('add', '-h')).toMatchObject({ code: 0, output: HELP.add })
+    expect(USAGE).toContain('add <name>')
+    for (const option of ['--dry-run', '--yes', '--json', 'tanstack-query', 'react-hook-form']) {
+      expect(HELP.add).toContain(option)
+    }
+  })
+
+  it('refuses an option add does not take, a second name, and --json of init and create', async () => {
+    expect(await runMain('add', 'msw', '--scheme', 'dark')).toMatchObject({
+      code: 1,
+      output: `--scheme is an option of init and create, not of add.
+
+${HELP.add}`,
+    })
+    expect(await runMain('add', 'msw', '--force')).toMatchObject({
+      code: 1,
+      output: `--force is an option of init, not of add.
+
+${HELP.add}`,
+    })
+    expect(await runMain('add', 'msw', 'swr')).toMatchObject({
+      code: 1,
+      output: `Unknown command: add msw swr
+
+${HELP.add}`,
+    })
+    expect(await runMain('init', '--json')).toMatchObject({
+      code: 1,
+      output: `--json is an option of migrate and add, not of init.
+
+${HELP.init}`,
+    })
   })
 })

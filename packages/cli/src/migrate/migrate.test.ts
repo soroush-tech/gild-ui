@@ -157,21 +157,26 @@ describe('runMigrate', () => {
     })
   })
 
-  it('shows the plan and writes nothing on --dry-run', async () => {
+  it('shows the plan and writes nothing on --dry-run, exiting as the run would', async () => {
     const root = createTestApp(TEST_APP_FILES)
     const { io, commands, getOutput } = createTestIo(root)
-    expect(await runMigrate({ ...YES, isDryRun: true }, io, TEST_STEPS)).toBe(0)
+    // Two items would be left for a person: exit code 2, as with --yes.
+    expect(await runMigrate({ ...YES, isDryRun: true }, io, TEST_STEPS)).toBe(2)
     expect(read(root, 'src/main.ts')).toBe(TEST_APP_FILES['src/main.ts'])
     expect(read(root, 'package.json')).toBe(TEST_APP_FILES['package.json'])
     expect(commands).toEqual([])
     expect(getOutput()).toContain('Step 1 of 2')
     expect(getOutput().endsWith('Dry run: nothing was changed.\n')).toBe(true)
+    // Nothing would be left for a person: exit code 0.
+    const quiet: MigrationStep = { ...STEP_TWO, plan: () => [] }
+    const clean = createTestIo(createTestApp(TEST_APP_FILES))
+    expect(await runMigrate({ ...YES, isDryRun: true }, clean.io, [quiet])).toBe(0)
   })
 
   it('shows the plan only, with no terminal and no --yes', async () => {
     const root = createTestApp(TEST_APP_FILES)
     const { io, commands, getOutput } = createTestIo(root)
-    expect(await runMigrate({ ...YES, isConfirmed: false }, io, TEST_STEPS)).toBe(0)
+    expect(await runMigrate({ ...YES, isConfirmed: false }, io, TEST_STEPS)).toBe(2)
     expect(getOutput()).toContain('Preview only: there is no terminal to answer in.')
     expect(read(root, 'src/main.ts')).toBe(TEST_APP_FILES['src/main.ts'])
     expect(commands).toEqual([])
@@ -180,7 +185,7 @@ describe('runMigrate', () => {
   it('asks in a terminal: a no changes nothing, a yes applies', async () => {
     const root = createTestApp(TEST_APP_FILES)
     const no = createTestIo(root, { isInteractive: true, answers: ['n'] })
-    expect(await runMigrate({ ...YES, isConfirmed: false }, no.io, TEST_STEPS)).toBe(0)
+    expect(await runMigrate({ ...YES, isConfirmed: false }, no.io, TEST_STEPS)).toBe(2)
     expect(no.getOutput()).toContain('Apply these changes? (y/N) Nothing was changed.')
     expect(read(root, 'src/main.ts')).toBe(TEST_APP_FILES['src/main.ts'])
 
@@ -459,10 +464,10 @@ describe('runMigrate --json', () => {
     return { code, report, commands: test.commands }
   }
 
-  it('plans on --dry-run: the shape, no writes, no git, exit 0', async () => {
+  it('plans on --dry-run: the shape, no writes, no git, exit 2 for items left', async () => {
     const root = createTestApp(TEST_APP_FILES)
     const { code, report, commands } = await runJson(root, { isDryRun: true })
-    expect(code).toBe(0)
+    expect(code).toBe(2)
     expect(commands).toEqual([])
     expect(read(root, 'src/main.ts')).toBe(TEST_APP_FILES['src/main.ts'])
     expect(report).toEqual({
@@ -516,7 +521,7 @@ describe('runMigrate --json', () => {
       isInteractive: true,
       answers: ['y'],
     })
-    expect(code).toBe(0)
+    expect(code).toBe(2)
     expect(report.status).toBe('planned')
     expect(commands).toEqual([])
     expect(read(root, 'src/main.ts')).toBe(TEST_APP_FILES['src/main.ts'])
@@ -562,9 +567,12 @@ describe('runMigrate --json', () => {
     expect((await runJson(without)).report.lockfileChanged).toBe(false)
   })
 
-  it('exits 0 when it applied and nothing is left for a person', async () => {
+  it('exits 0 when it applied, or would apply, and nothing is left for a person', async () => {
     const root = createTestApp(TEST_APP_FILES)
     const quiet: MigrationStep = { ...STEP_TWO, plan: () => [] }
+    const planned = await runJson(root, { isDryRun: true }, [quiet])
+    expect(planned.code).toBe(0)
+    expect(planned.report.status).toBe('planned')
     const { code, report } = await runJson(root, {}, [quiet])
     expect(code).toBe(0)
     expect(report.status).toBe('applied')
@@ -680,7 +688,7 @@ describe('runMigrate --json', () => {
   it('writes the human text, and no JSON, without --json', async () => {
     const root = createTestApp(TEST_APP_FILES)
     const { io, getOutput } = createTestIo(root)
-    expect(await runMigrate({ ...YES, isDryRun: true }, io, TEST_STEPS)).toBe(0)
+    expect(await runMigrate({ ...YES, isDryRun: true }, io, TEST_STEPS)).toBe(2)
     expect(getOutput()).toContain('migrate will move')
     expect(getOutput()).not.toContain('"status"')
   })

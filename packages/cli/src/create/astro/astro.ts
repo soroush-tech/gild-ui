@@ -92,6 +92,7 @@ function createFiles(facts: StarterFacts): StarterFile[] {
 export const astroStarter: Starter = {
   title: 'Astro',
   label: 'Astro: HTML pages, with React islands',
+  ui: 'react',
   renderings: ['ssr', 'ssg'],
   hasLibraries: true,
   createFiles,

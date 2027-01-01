@@ -1,0 +1,18 @@
+{
+  // The TypeScript of the Astro + Vue app create writes, under the app's own tsconfig.json: create-astro-vue-libraries/ is
+  // the starter's output, kept in sync by src/create/astro-vue/astroVue.test.ts. Its pages and
+  // components are checked by astro check and vue-tsc in the smoke test, which installs the app;
+  // here tsc reads the components as vue-shim.d.ts says. It reads the design system's built types
+  // next to this package, as an app reads the published ones.
+  "extends": "./create-astro-vue-libraries/tsconfig.json",
+  "include": ["./create-astro-vue-libraries/src/**/*.ts", "./vue-shim.d.ts"],
+  "compilerOptions": {
+    // What astro sync writes into an app, as astro check runs: import.meta.env and the like.
+    "types": ["astro/client"],
+    "paths": {
+      "@gild-ui/vue": ["../../vue/dist/index.d.mts"],
+      "@gild-ui/vue/*": ["../../vue/dist/*.d.mts"],
+      "@gild-ui/core/*": ["../../core/dist/*.d.mts"]
+    }
+  }
+}

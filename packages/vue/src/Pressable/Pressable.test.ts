@@ -2,7 +2,7 @@ import { defineComponent, h } from 'vue'
 import { createTheme, darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { alpha } from '@umber-style/core'
 import { StyleSheet } from '../styled'
-import { styleCache } from '../engine'
+import { getStyleCache } from '../engine'
 import type { ThemeComponents } from '../themeComponents'
 import { mountComponent, rulesOf } from '../testing/css'
 import { Pressable } from './Pressable'
@@ -12,7 +12,7 @@ const key = (target: Element, type: 'keydown' | 'keyup', init: KeyboardEventInit
   target.dispatchEvent(new KeyboardEvent(type, { bubbles: true, cancelable: true, ...init }))
 /** The rules written under a pseudo-class of the element's classes. */
 const stateRules = (element: Element, state: string) => {
-  const { css } = styleCache.extract()
+  const { css } = getStyleCache().extract()
   return Array.from(element.classList)
     .flatMap((name) => css.match(new RegExp(String.raw`\.${name}${state}\{[^}]*\}`, 'g')) ?? [])
     .join('')

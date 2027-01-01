@@ -9,7 +9,7 @@ import type {
 // registers once, in Gild UI (`Register` of `@gild-ui/core/theme`); `Theme` is what the engine falls back
 // to when the app registers none (the built-in theme). They are the same bases as the web's, so an app
 // that installs both packages merges equal members.
-declare module 'umber-style/react-hybrid' {
+declare module '@umber-style/react-hybrid' {
   // eslint-disable-next-line @typescript-eslint/no-empty-object-type -- merges into the engine's open interface
   interface Register extends GildEngineRegister {}
   // eslint-disable-next-line @typescript-eslint/no-empty-object-type -- merges into the engine's open interface

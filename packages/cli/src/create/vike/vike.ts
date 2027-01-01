@@ -80,6 +80,7 @@ function createFiles(facts: StarterFacts): StarterFile[] {
 export const vikeStarter: Starter = {
   title: 'Vike',
   label: 'Vike (recommended): React pages, rendered as you pick',
+  ui: 'react',
   renderings: ['isomorphic', 'ssr', 'ssg'],
   hasLibraries: true,
   createFiles,

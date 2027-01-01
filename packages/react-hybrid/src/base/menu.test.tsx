@@ -1,5 +1,4 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import type { ComponentType } from 'react'
 import { overlay } from '#root/test/overlay'
 import { platform } from '#root/test/platform'
 import { probe } from '#root/test/probe'
@@ -21,8 +20,8 @@ import {
 } from '.'
 
 type Props = Record<string, unknown>
-const Box = styled(BaseView)() as unknown as ComponentType<Props>
-const Item = styled(BasePressable)() as unknown as ComponentType<Props>
+const Box = styled(BaseView)()
+const Item = styled(BasePressable)()
 
 describe('the seam of a menu', () => {
   it('gives the surface, the box and the trigger their keys and focus on the web, and nothing on a phone', () => {

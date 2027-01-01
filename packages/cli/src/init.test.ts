@@ -206,8 +206,8 @@ describe('runInit', () => {
         /^init found no React in this app/,
       ],
       [
-        { 'package.json': JSON.stringify({ dependencies: { react: '19.0.0', vike: '0.4.270' } }) },
-        /^This looks like a Vike app\. init sets up client-rendered React apps for now/,
+        { 'package.json': JSON.stringify({ dependencies: { react: '19.0.0', gatsby: '5.14.0' } }) },
+        /^This looks like a Gatsby app\. init sets up client-rendered React apps, and apps of Next\.js, Vike and React Router/,
       ],
     ]
     for (const [files, message] of cases) {
@@ -460,7 +460,7 @@ describe('runInit in an app of the web and React Native', () => {
     const output = getOutput()
     expect(output).toContain('init will set up @gild-ui/react-hybrid in phone-and-web:')
     expect(output).toContain('Still left to you:')
-    expect(output).toContain('Call setup() before anything renders')
+    expect(output).toContain('Import theme/setup.ts first in the entry of the app')
     expect(output).toContain('npx expo install react-native-svg')
     expect(output).toContain("import { Button } from '@gild-ui/react-hybrid/Button'")
     expect(output).toContain('Make the themes your own in theme/themes.ts.')
@@ -536,8 +536,9 @@ describe('runInit in an app of Next.js', () => {
     expect(read(root, 'theme/themes.ts').startsWith(MARKER)).toBe(true)
     expect(read(root, 'theme/Providers.ts')).toContain("'use client'")
     expect(read(root, 'instrumentation.ts')).toContain("import { setup } from './theme/setup'")
-    expect(read(root, 'instrumentation-client.ts')).toContain('setup()')
+    expect(read(root, 'instrumentation-client.ts')).toContain("\nimport './theme/setup'\n")
     const layout = read(root, 'app/layout.tsx')
+    expect(layout.startsWith('import "../theme/setup";\n')).toBe(true)
     expect(layout).toContain('import { StyleRegistry } from "@gild-ui/next";')
     expect(layout).toContain('import { Providers } from "../theme/Providers";')
     expect(layout).toContain('<Providers>{children}</Providers>')
@@ -585,7 +586,7 @@ describe('runInit in an app of Next.js', () => {
     expect(await runInit(YES, io, DESIGN_SYSTEM)).toBe(0)
     expect(read(root, 'src/theme/setup.ts')).toContain('configure({ serverTheme: themes.light })')
     expect(read(root, 'src/instrumentation.ts')).toContain("from './theme/setup'")
-    expect(read(root, 'src/app/layout.tsx')).toContain('from "../theme/setup";')
+    expect(read(root, 'src/app/layout.tsx').startsWith('import "../theme/setup";\n')).toBe(true)
   })
 
   it('refuses the Pages Router alone, and a Next.js below the range of the registry', async () => {
@@ -614,5 +615,155 @@ describe('runInit in an app of Next.js', () => {
       createNextApp({ dependencies: { ...NEXT_APP.dependencies, next: 'canary' } })
     )
     expect(await runInit({ ...YES, isDryRun: true }, tagged.io, DESIGN_SYSTEM)).toBe(0)
+  })
+})
+
+describe('runInit in an app of Vike or React Router', () => {
+  const app = (dependencies: Record<string, string>, files: Record<string, string> = {}) =>
+    createTestApp({
+      'package.json': JSON.stringify({
+        name: 'framework-app',
+        dependencies: { react: '19.3.1', 'react-dom': '19.3.1', ...dependencies },
+      }),
+      'tsconfig.json': '{}',
+      ...files,
+    })
+
+  it('refuses a Vike, a vike-react or a React Router older than it sets up, changing nothing', async () => {
+    const cases: [Record<string, string>, string][] = [
+      [
+        { vike: '0.4.228' },
+        'This app has Vike 0.4.228, and init sets up Vike 0.4.229 or later. init changes nothing, and never upgrades Vike.\n',
+      ],
+      [
+        { vike: '^0.4.240', 'vike-react': '0.6.10' },
+        'This app has vike-react 0.6.10, and init sets up vike-react 0.6.11 or later. init changes nothing, and never upgrades vike-react.\n',
+      ],
+      [
+        { '@react-router/dev': '6.28.0' },
+        'This app has React Router 6.28.0, and init sets up React Router 7.0.0 or later. init changes nothing, and never upgrades React Router.\n',
+      ],
+    ]
+    for (const [dependencies, message] of cases) {
+      const { io, getOutput } = createTestIo(app(dependencies))
+      expect(await runInit(YES, io, DESIGN_SYSTEM)).toBe(1)
+      expect(getOutput()).toBe(message)
+      expect(existsSync(join(io.cwd, 'theme'))).toBe(false)
+    }
+  })
+
+  it("sets up an app whose versions it cannot read, such as React Router's *, from a workspace's root it is", async () => {
+    const root = createTestApp({
+      'package.json': JSON.stringify({
+        dependencies: { react: '19.3.1', 'react-dom': '19.3.1', 'react-router': '*' },
+        devDependencies: { '@react-router/dev': '*' },
+        workspaces: ['packages/*'],
+      }),
+      'app/root.tsx': '',
+    })
+    const { io, getOutput } = createTestIo(root)
+    expect(await runInit(YES, io, DESIGN_SYSTEM)).toBe(0)
+    expect(getOutput()).toContain('init will set up @gild-ui/react in this app:')
+    expect(read(root, 'app/theme/themes.js').startsWith(MARKER)).toBe(true)
+  })
+
+  it('writes the theme of a Vike app with src in src/theme', async () => {
+    const root = app(
+      { vike: '0.5.1', 'vike-react': '0.6.35' },
+      {
+        'src/pages/+config.ts':
+          "import vikeReact from 'vike-react/config'\n\nexport default { extends: [vikeReact] }\n",
+      }
+    )
+    expect(await runInit(YES, createTestIo(root).io, DESIGN_SYSTEM)).toBe(0)
+    expect(read(root, 'src/pages/+Wrapper.tsx')).toContain("from '../theme/Providers'")
+    expect(read(root, 'src/pages/+onCreateGlobalContext.ts')).toContain("from '../theme/setup'")
+  })
+
+  describe('in a Vue app', () => {
+    const vueApp = (dependencies: Record<string, string>, files: Record<string, string> = {}) =>
+      createTestApp({
+        'package.json': JSON.stringify({ name: 'vue-app', dependencies }),
+        'tsconfig.json': '{}',
+        ...files,
+      })
+
+    it('refuses one it does not set up yet, a Vue below the range, and a vike-vue below the floor', async () => {
+      const cases: [Record<string, string>, string][] = [
+        [
+          { vue: '^3.5.0', vike: '0.5.1' },
+          'This looks like a Vue app of Vike. init sets up Vue apps rendered in the browser, Vue apps of Vike that render with vike-vue, Astro apps with @astrojs/vue and Nuxt apps, so it changes nothing here. To set it up by hand, see https://gild-ui.soroush.design/vue/\n',
+        ],
+        [
+          { vue: '^3.5.0', nuxt: '3.17.0' },
+          'This app has Nuxt 3.17.0, and @gild-ui/nuxt needs Nuxt ^4.7.1. init changes nothing, and never upgrades Nuxt.\n',
+        ],
+        [
+          { vue: '3.4.0', vike: '0.5.1', 'vike-vue': '0.9.18' },
+          'This app has Vue 3.4.0, and @gild-ui/vue needs Vue ^3.5.0. init changes nothing, and never upgrades Vue.\n',
+        ],
+        [
+          { vue: '3.5.48', vike: '0.5.1', 'vike-vue': '0.9.4' },
+          'This app has vike-vue 0.9.4, and init sets up vike-vue 0.9.5 or later. init changes nothing, and never upgrades vike-vue.\n',
+        ],
+      ]
+      for (const [dependencies, message] of cases) {
+        const { io, getOutput } = createTestIo(vueApp(dependencies))
+        expect(await runInit(YES, io, DESIGN_SYSTEM)).toBe(1)
+        expect(getOutput()).toBe(message)
+        expect(existsSync(join(io.cwd, 'theme'))).toBe(false)
+      }
+    })
+
+    it('sets up a Vue app rendered in the browser, in its entry and its root component', async () => {
+      const root = vueApp(
+        { vue: '^3.5.0', vite: '^8.0.0' },
+        {
+          'src/main.ts':
+            "import { createApp } from 'vue'\nimport App from './App.vue'\n\ncreateApp(App).mount('#app')\n",
+          'src/App.vue': '<template>\n  <h1>Hi</h1>\n</template>\n',
+        }
+      )
+      const { io, commands } = createTestIo(root)
+      expect(await runInit(YES, io, DESIGN_SYSTEM)).toBe(0)
+      expect(read(root, 'src/main.ts')).toContain("installPlugins(createApp(App)).mount('#app')")
+      expect(read(root, 'src/App.vue')).toContain('<Providers>')
+      expect(commands.at(-1)!.args[1]).toMatch(/^@gild-ui\/vue@/)
+    })
+
+    it("sets up a Nuxt app with @gild-ui/vue and Gild UI's module, in its config and app.vue", async () => {
+      const root = vueApp(
+        { vue: '^3.5.0', nuxt: '^4.7.1' },
+        {
+          'nuxt.config.ts': 'export default defineNuxtConfig({\n})\n',
+          'app/app.vue': '<template>\n  <NuxtPage />\n</template>\n',
+        }
+      )
+      const { io, commands } = createTestIo(root)
+      expect(await runInit(YES, io, DESIGN_SYSTEM)).toBe(0)
+      expect(read(root, 'nuxt.config.ts')).toContain("modules: ['@gild-ui/nuxt'],")
+      expect(read(root, 'app/app.vue')).toContain('<Providers>')
+      expect(read(root, 'app/plugins/gild.ts').startsWith(MARKER)).toBe(true)
+      expect(commands.at(-1)!.args.slice(1, 4)).toEqual([
+        expect.stringMatching(/^@gild-ui\/vue@/),
+        expect.stringMatching(/^@gild-ui\/core@/),
+        expect.stringMatching(/^@gild-ui\/nuxt@/),
+      ])
+    })
+
+    it('sets up an app of vike-vue with @gild-ui/vue, asking for the scheme of the providers', async () => {
+      const root = vueApp(
+        { vue: 'latest', vike: '0.5.1', 'vike-vue': '0.9.18' },
+        {
+          'pages/+config.ts':
+            "import vikeVue from 'vike-vue/config'\nexport default { extends: [vikeVue] }\n",
+        }
+      )
+      const { io, getOutput } = createTestIo(root, { isInteractive: true, answers: ['dark', 'y'] })
+      expect(await runInit(ASK, io, DESIGN_SYSTEM)).toBe(0)
+      expect(getOutput()).toContain('init will set up @gild-ui/vue in vue-app:')
+      expect(getOutput()).toContain("import { Button } from '@gild-ui/vue/Button'")
+      expect(read(root, 'theme/Providers.vue')).toContain('default-theme="dark"')
+    })
   })
 })

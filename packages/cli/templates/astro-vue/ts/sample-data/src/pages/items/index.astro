@@ -1,0 +1,16 @@
+---
+import ItemList from '../../components/ItemList.vue'
+import Layout from '../../layouts/Layout.astro'
+import { items } from '../../data/items'
+
+// @if ssr
+// What the list shows of each item, read on each request.
+// @else
+// What the list shows of each item, read at build time.
+// @endif
+const summaries = items.map(({ id, title, status }) => ({ id, title, status }))
+---
+
+<Layout>
+  <ItemList items={summaries} />
+</Layout>

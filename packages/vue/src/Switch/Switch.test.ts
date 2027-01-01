@@ -1,7 +1,7 @@
 import { h, nextTick, ref } from 'vue'
 import { createTheme, darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
-import { styleCache } from '../engine'
+import { getStyleCache } from '../engine'
 import { mountComponent, mountThemed, must, rulesOf } from '../testing/css'
 import { FormControl } from '../FormControl'
 import { FormHelperText } from '../FormHelperText'
@@ -13,7 +13,7 @@ const root = () => must(document.querySelector('label'))
 const track = () => must(document.querySelector<HTMLElement>('.sw-track'))
 const thumb = () => must(document.querySelector<HTMLElement>('.sw-thumb'))
 const label = () => document.querySelector('label > span:last-child')
-const css = () => styleCache.extract().css
+const css = () => getStyleCache().extract().css
 
 describe('Switch', () => {
   it('is a label around a hidden checkbox with the switch role, a track, its thumb and its label', () => {

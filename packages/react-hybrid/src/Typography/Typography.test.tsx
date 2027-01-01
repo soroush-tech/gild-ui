@@ -1,5 +1,5 @@
 import { render } from '@testing-library/react'
-import { resetForTests } from 'umber-style/testing'
+import { resetForTests } from '@umber-style/react-hybrid/testing'
 import { darkTheme } from '@gild-ui/core/theme'
 import { platform } from '#root/test/platform'
 import { renderThemed } from '#root/test/render'

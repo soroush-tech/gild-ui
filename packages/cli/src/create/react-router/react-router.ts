@@ -77,6 +77,7 @@ function createFiles(facts: StarterFacts): StarterFile[] {
 export const reactRouterStarter: Starter = {
   title: 'React Router',
   label: 'React Router: a single-page app, rendered in the browser',
+  ui: 'react',
   renderings: ['spa'],
   hasLibraries: true,
   createFiles,

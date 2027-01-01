@@ -15,7 +15,7 @@ const left: Record<string, Names> = {
     types: ['CSSObject', 'LayoutProviderProps', 'LiveValue'],
   },
   './engine': {
-    values: ['CacheProvider', 'createCache', 'setNonceSource', 'styleCache'],
+    values: ['CacheProvider', 'createCache', 'getStyleCache', 'setNonceSource', 'styleCache'],
     types: ['ThemeRefs'],
   },
 }

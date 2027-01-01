@@ -56,6 +56,14 @@ describe('pageOfFile', () => {
     expect(pageOfFile('packages/hooks/README.md')).toEqual({ section: 'react', path: '/hooks/' })
   })
 
+  it('is the lowercase page of a platform that a file is, as the README of the Nuxt module', () => {
+    expect(pageOfFile('packages/nuxt/README.md', '#limits')).toEqual({
+      section: 'vue',
+      path: '/nuxt/#limits',
+    })
+    expect(pageOfFile('packages/nuxt/release-notes/0.5.0.md')).toBeUndefined()
+  })
+
   it('is the page of a doc of the React package, and of the folder of an entry point it documents', () => {
     expect(pageOfFile(THEMING, '#x')).toEqual({ section: 'react', path: '/theme/#x' })
     expect(pageOfFile('packages/react/docs/customization.md')).toEqual({

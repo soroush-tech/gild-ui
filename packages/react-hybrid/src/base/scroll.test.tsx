@@ -1,4 +1,4 @@
-import { act, createRef, type ComponentType } from 'react'
+import { act, createRef } from 'react'
 import { call, hostsOf } from '#react-native-stand-in'
 import { platform } from '#root/test/platform'
 import { renderThemed } from '#root/test/render'
@@ -6,8 +6,8 @@ import { styled } from '../style/styled'
 import { BaseScrollView, BaseView, scrollIntoView, scrollTo } from '.'
 
 // The scroll contract of `BaseScrollView`, as a component styles it, `scrollTo` and `scrollIntoView`.
-const Scroller = styled(BaseScrollView)() as unknown as ComponentType<Record<string, unknown>>
-const Box = styled(BaseView)() as unknown as ComponentType<Record<string, unknown>>
+const Scroller = styled(BaseScrollView)()
+const Box = styled(BaseView)()
 
 const metrics = {
   x: 30,
@@ -254,7 +254,11 @@ describe('BaseScrollView', () => {
     renderThemed(
       <Box dir="rtl">
         <Scroller data-testid="scroller" ref={ref} />
-        <Scroller ref={(element: unknown) => elements.push(element)} />
+        <Scroller
+          ref={(element: unknown) => {
+            elements.push(element)
+          }}
+        />
       </Box>
     )
     platform.select({

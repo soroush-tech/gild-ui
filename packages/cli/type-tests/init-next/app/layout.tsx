@@ -1,11 +1,9 @@
+import "../theme/setup";
 import type { Metadata } from "next";
 import "./globals.css";
 import { StyleRegistry } from "@gild-ui/next";
 import { ThemeScript } from "@gild-ui/react/ThemeScript";
 import { Providers } from "../theme/Providers";
-import { setup } from "../theme/setup";
-
-setup();
 
 export const metadata: Metadata = {
   title: "Create Next App",

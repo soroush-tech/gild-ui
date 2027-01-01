@@ -14,13 +14,17 @@ first, and installs it with the package manager you ran it with. Add `--sample-d
 yes to its question, for two pages that show how data gets onto a page: a list of sample items,
 and a page for each. Pick another framework at its question, or with `--framework`: Astro, React
 Router, or Next.js (`--framework next`, the App Router with server components, and
-[`@gild-ui/next`](/react/next/)). Its options are in the [command line](/cli/) docs. For an app you
-already have, use `init`, below.
+[`@gild-ui/next`](/react/next/)). For a Vue app on [`@gild-ui/vue`](/vue/), pick Vue at its first
+question, or add `--ui vue`: Vike + Vue (the default), Vue Router (`--framework vue-router`),
+Astro + Vue (`--framework astro-vue`) or Nuxt (`--framework nuxt`, with
+[`@gild-ui/nuxt`](/vue/nuxt/)). Its options are in the [command line](/cli/) docs. For an app
+you already have, use `init`, below.
 
 ## Set it up with one command
 
 In a client-rendered React app - built with Vite, webpack, Rspack, Parcel or Create React App,
-in TypeScript or JavaScript - or a Next.js app of the App Router, one command sets Gild UI up:
+in TypeScript or JavaScript - a Next.js app of the App Router, a Vike app, or a React Router app in
+framework mode, one command sets Gild UI up:
 
 ```sh
 npx @gild-ui/cli init
@@ -40,13 +44,41 @@ every change if a write fails. Run in a workspace's root, it sets up the one app
 `--dry-run` to see the changes and exit. In PowerShell, quote the package name, since `@` starts a
 splat there: `npx '@gild-ui/cli' init`.
 
-In a Next.js app it also writes `setup()` into `instrumentation.ts`, `instrumentation-client.ts` and
-the root layout, puts `ThemeScript` in the layout's head and `StyleRegistry` of
+In a Next.js app it also calls `setup()` in `register()` of `instrumentation.ts`, imports the setup
+module first in `instrumentation-client.ts` and the root layout, puts `ThemeScript` in the layout's head and `StyleRegistry` of
 [`@gild-ui/next`](/react/next/) around what its body holds, and installs `@gild-ui/next` too; the
 Pages Router alone is refused.
 
-Every option, and what `init` checks first, are in the [command line](/cli/) docs. Vike and React
-Router apps are not supported by `init` yet: set those up by hand, below.
+In a Vike app it writes `setup()` into `+onCreateGlobalContext`; with vike-react, it adds `+Wrapper`
+(every page inside the style cache and `<Providers>`) and `+headHtmlEnd` (`ThemeScript` and the
+styles the page used, at the end of its head) next to the `+config` that extends vike-react. Render
+hooks of the app's own (`+onRenderHtml`, `+onRenderClient`) are never edited: it prints the lines to
+add, as in [the server entry](/react/server/). In a React Router app in framework mode it edits the
+root route, `app/root.tsx`: the setup module imported before its other imports, `ThemeScript` in its head and `<Providers>`
+around what its body holds; React puts the styles in the head of the server HTML. It sets up Vike
+0.4.229 or later, vike-react 0.6.11 or later and React Router 7 or later.
+
+In a Vue app - one of vike-vue, one rendered in the browser with `createApp` (as create-vue writes
+it), or an Astro app with `@astrojs/vue` - it installs `@gild-ui/vue` instead, and writes the theme,
+`Providers.vue` and `src/theme/plugins` (the app's Vue plugins), with the styles of each page in its
+server HTML through `extractPageStyles`. In a Nuxt app it installs `@gild-ui/nuxt` too, adds the module
+to `nuxt.config`, which puts the styles of each page in its head, and wraps `app.vue` in `<Providers>`.
+
+Every option, and what `init` checks first, are in the [command line](/cli/) docs.
+
+## Add a library
+
+Once an app is on Gild UI, `add` adds one of the libraries `create` offers, wired the way `create`
+wires it - TanStack Query, SWR, msw, zustand, Jotai, Redux Toolkit, or React Hook Form + Zod; in a
+Vue app, TanStack Query, msw, Pinia or VeeValidate, whose plugin goes in `src/theme/plugins`:
+
+```sh
+npx @gild-ui/cli add tanstack-query
+```
+
+It installs the library with your package manager, writes its file where you have none, and puts its
+provider inside `Providers`; like `init`, it shows every change first and never overwrites a file.
+The libraries, and what each adds, are in the [command line](/cli/) docs.
 
 ## Or set it up by hand
 
@@ -100,12 +132,18 @@ import { themes } from './themes'
 export function setup(): void {
   configure({ serverTheme: themes.dark })
 }
+
+setup()
 ```
 
-Call `setup()` first in each entry of the app that runs first: the top of `main.tsx` in a Vite app,
-`+onCreateGlobalContext` in Vike, an integration in Astro, `instrumentation.ts`,
-`instrumentation-client.ts` and the root layout in Next.js. [The engine](/react/engine/) lists them
-all. The same call again does nothing.
+The module calls `setup()` as it loads, so each entry of the app that runs first imports it before
+any other import: `import './theme/setup'` at the top of `main.tsx` in a Vite app,
+`instrumentation-client.ts` and the root layout in Next.js. The modules an entry imports run after
+it, so one that styles as it loads (`StyleSheet.create` at its top) finds the engine configured.
+`+onCreateGlobalContext` in Vike, an integration in Astro and `register()` of `instrumentation.ts`
+in Next.js call `setup()`. [The engine](/react/engine/) lists them all. The same call again does
+nothing. In a package whose `package.json` says `"sideEffects": false`, list the module there
+(`"sideEffects": ["./src/theme/setup.ts"]`), or a bundler drops the import.
 
 `lightTheme` and `darkTheme` are complete and neutral, so empty overrides are a valid start. Your
 brand goes in them:

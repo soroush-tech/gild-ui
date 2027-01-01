@@ -1,7 +1,7 @@
 import { h } from 'vue'
 import { flushPromises } from '@vue/test-utils'
 import { StyleSheet } from '@gild-ui/vue'
-import { styleCache } from '@gild-ui/vue/engine'
+import { getStyleCache } from '@gild-ui/vue/engine'
 import { createTheme } from '@gild-ui/core/theme'
 import { mountComponent, rulesOf, theme, withComponents } from '../testing/css'
 import { CodeBlock, syntaxDark } from '.'
@@ -33,7 +33,7 @@ describe('CodeBlock', () => {
     const rules = rulesOf(draw().find('pre').element)
     expect(rules).toContain('color:var(--gild-syntax-base)')
     expect(rules).toContain('font-family:var(--gild-syntax-font)')
-    expect(styleCache.extract().css).toContain(
+    expect(getStyleCache().extract().css).toContain(
       'hljs-selector-attr{color:var(--gild-syntax-keyword)'
     )
   })
@@ -45,7 +45,7 @@ describe('CodeBlock', () => {
       { default: () => 'x' },
       createTheme(theme, { syntax: syntaxDark })
     )
-    expect(styleCache.extract().css).toContain(syntaxDark.keyword)
+    expect(getStyleCache().extract().css).toContain(syntaxDark.keyword)
   })
 
   it('copies the code without its trailing newlines', async () => {

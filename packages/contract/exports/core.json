@@ -229,6 +229,10 @@
       "values": ["findMissingColors", "warnAboutMissingColors"],
       "types": ["ThemeColors", "ThemeShape", "ThemeStructure"]
     },
+    "./syntax": {
+      "values": [],
+      "types": ["ThemeSyntax"]
+    },
     "./theme": {
       "values": [
         "avatar",

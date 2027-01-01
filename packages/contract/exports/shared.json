@@ -174,7 +174,7 @@
       "types": []
     },
     "./engine/configureOptions": {
-      "values": ["withDefaults"],
+      "values": ["STYLE_CACHE_OPTIONS", "withDefaults"],
       "types": [
         "ConfigureArgs",
         "ConfigureOptionsOf",

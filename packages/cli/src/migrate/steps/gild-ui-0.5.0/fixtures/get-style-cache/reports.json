@@ -1,0 +1,20 @@
+[
+  {
+    "step": "gild-ui-0.5.0",
+    "path": "src/cache.ts",
+    "line": 2,
+    "id": "CACHE-002"
+  },
+  {
+    "step": "gild-ui-0.5.0",
+    "path": "src/server.ts",
+    "line": 6,
+    "id": "CACHE-002"
+  },
+  {
+    "step": "gild-ui-0.5.0",
+    "path": "src/shadow.ts",
+    "line": 1,
+    "id": "CACHE-002"
+  }
+]

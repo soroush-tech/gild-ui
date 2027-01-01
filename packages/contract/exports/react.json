@@ -19,6 +19,7 @@
         "px",
         "rem",
         "styled",
+        "themeAttributes",
         "themeClass",
         "themeScript",
         "useDefaultProps",
@@ -43,6 +44,7 @@
         "StyleOverride",
         "StyleTheme",
         "SwitchTheme",
+        "ThemeChoices",
         "ThemeComponents",
         "ThemeScriptOptions",
         "ThemeScriptProps",
@@ -789,8 +791,8 @@
       "types": ["ThemeSetProviderProps"]
     },
     "./ThemeScript": {
-      "values": ["ThemeScript", "themeScript"],
-      "types": ["ThemeScriptOptions", "ThemeScriptProps"]
+      "values": ["ThemeScript", "themeAttributes", "themeScript"],
+      "types": ["ThemeChoices", "ThemeScriptOptions", "ThemeScriptProps"]
     },
     "./ToggleButton": {
       "values": ["ToggleButton", "ToggleButtonGroup", "ToggleButtonGroupContext"],
@@ -901,6 +903,7 @@
         "defineTheme",
         "dir",
         "fallback",
+        "getStyleCache",
         "globalStyles",
         "keep",
         "rtl",
@@ -910,6 +913,10 @@
         "variable"
       ],
       "types": ["CachePlugin", "ConfigureOptions", "DirValues", "RtlOptions", "ThemeRefs"]
+    },
+    "./cookie": {
+      "values": ["themeCookie"],
+      "types": []
     },
     "./motion": {
       "values": [
@@ -1059,6 +1066,10 @@
         "InViewOptions",
         "InterpolateOptions",
         "IterationProgress",
+        "KeepItem",
+        "KeepOptions",
+        "KeptOnStyle",
+        "KeptToggleOnStyle",
         "LinearEasing",
         "LinearPoint",
         "LinearStopInput",
@@ -1133,7 +1144,7 @@
       "types": []
     },
     "./server": {
-      "values": ["styleServer"],
+      "values": ["styleServer", "withThemeCookies"],
       "types": []
     },
     "./styled": {

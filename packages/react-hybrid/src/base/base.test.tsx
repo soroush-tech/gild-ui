@@ -407,11 +407,7 @@ describe('onLayout', () => {
   it('gives the element to a ref of either kind', () => {
     const object = createRef<HTMLElement>()
     const elements: unknown[] = []
-    const Refd = Box as unknown as ComponentType<{
-      'data-testid': string
-      ref: unknown
-      onLayout: () => void
-    }>
+    const Refd = Box
     renderThemed(
       <>
         <Refd data-testid="object" ref={object} onLayout={() => {}} />

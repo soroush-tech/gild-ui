@@ -1,0 +1,18 @@
+---
+import ItemDetails from '../../components/ItemDetails.vue'
+import Layout from '../../layouts/Layout.astro'
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro'
+import { items } from '../../data/items'
+
+/** The pages this route writes at build time: one per item. */
+export const getStaticPaths = (() =>
+  items.map((item) => ({ params: { id: item.id }, props: { item } }))) satisfies GetStaticPaths
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>
+
+const { item } = Astro.props
+---
+
+<Layout>
+  <ItemDetails item={item} />
+</Layout>

@@ -3,7 +3,8 @@ import { resetForTests } from '@umber-style/react/testing'
 import { darkTheme } from '@gild-ui/core/theme'
 import { getEngine } from '@gild-ui/react-core/styleEngine'
 import { configure } from './configure'
-import styleCache from './styleCache'
+import { createCache } from './createCache'
+import styleCache, { getStyleCache, styleCache as engineStyleCache } from './styleCache'
 
 const load = async () => (await import('./styleCache')).default
 
@@ -78,5 +79,77 @@ describe('the nonce of styleCache', () => {
   it('is none, and nothing throws, where there is no document', async () => {
     vi.stubGlobal('document', undefined)
     expect((await load()).nonce).toBeUndefined()
+  })
+})
+
+// `styleCache` of the engine entry (deprecated, removed in 0.6) is a live binding: the cache the engine writes to after `configure`.
+describe('the styleCache of the engine entry', () => {
+  afterEach(() => {
+    resetForTests()
+    configure({ serverTheme: darkTheme })
+  })
+
+  it('is the cache the engine makes for a plugin that is told of it, with the key and options of the library cache', () => {
+    const connect = vi.fn()
+    resetForTests()
+    configure({
+      serverTheme: darkTheme,
+      plugins: [{ name: 'told', declaration: () => undefined, connect }],
+    })
+    const { cache } = getEngine()
+    expect(cache).not.toBe(styleCache)
+    expect(engineStyleCache).toBe(cache)
+    expect(connect).toHaveBeenCalledWith(cache)
+    expect([cache.prefix, cache.nonce]).toEqual([styleCache.prefix, styleCache.nonce])
+  })
+
+  it('is the library cache of an app without one', () => {
+    resetForTests()
+    configure({ serverTheme: darkTheme })
+    expect(engineStyleCache).toBe(styleCache)
+    expect(getEngine().cache).toBe(styleCache)
+  })
+})
+
+// `getStyleCache()` reads the cache the engine writes to when it is called.
+describe('getStyleCache', () => {
+  afterEach(() => {
+    resetForTests()
+    configure({ serverTheme: darkTheme })
+  })
+
+  it('is the library cache before configure, and does not start the engine, so configure may come after', async () => {
+    resetForTests()
+    vi.resetModules()
+    const fresh = await import('./styleCache')
+    const { configure: configureFresh } = await import('./configure')
+    expect(fresh.getStyleCache()).toBe(fresh.default)
+    expect(() => configureFresh({ serverTheme: darkTheme })).not.toThrow()
+    expect(fresh.getStyleCache()).toBe(fresh.default)
+  })
+
+  it('is the library cache the engine writes to, after configure of an app without one', () => {
+    resetForTests()
+    configure({ serverTheme: darkTheme })
+    expect(getStyleCache()).toBe(styleCache)
+  })
+
+  it("is the app's own cache, given to configure", () => {
+    const own = createCache({ key: 'own' })
+    resetForTests()
+    configure({ serverTheme: darkTheme, cache: own })
+    expect(getStyleCache()).toBe(own)
+  })
+
+  it('is the cache the engine makes for a plugin that is told of it, read when it is called', () => {
+    const connect = vi.fn()
+    resetForTests()
+    configure({
+      serverTheme: darkTheme,
+      plugins: [{ name: 'told', declaration: () => undefined, connect }],
+    })
+    expect(getStyleCache()).not.toBe(styleCache)
+    expect(getStyleCache()).toBe(getEngine().cache)
+    expect(connect).toHaveBeenCalledWith(getStyleCache())
   })
 })

@@ -150,9 +150,16 @@ describe('the packages in the rail', () => {
       'get-started',
       'components',
     ])
-    expect(section.rail[2].groups[0].items.map((item) => item.href)).toEqual([
-      '/vue/',
-      '/vue/releases/',
+    // The Nuxt module's page is listed with the overview.
+    expect(section.rail[2].groups[0].items).toEqual([
+      { label: 'Overview', href: '/vue/' },
+      { label: 'Nuxt', href: '/vue/nuxt/' },
+      { label: 'Releases', href: '/vue/releases/' },
+    ])
+    expect(railItemFor(section, '/vue/nuxt/').id).toBe('get-started')
+    expect(sectionFor('/react-native/').rail[2].groups[0].items.map((item) => item.href)).toEqual([
+      '/react-native/',
+      '/react-native/releases/',
     ])
     // A page for each component whose folder has a README, as `platformComponents.json` lists them.
     const { components } = platformSections.vue

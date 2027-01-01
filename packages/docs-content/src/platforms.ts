@@ -61,6 +61,17 @@ export const reactDocsOf: Readonly<Record<string, string>> = {
 export const platformOnly: Readonly<Partial<Record<PlatformSection, readonly string[]>>> = {
   'react-hybrid': ['animated'],
 }
+/**
+ * The lowercase pages of a section of the other platforms, each with the file that is its page, from the
+ * repo's root: `/vue/nuxt/` documents the Nuxt module, `@gild-ui/nuxt`, with its README, as `/react/next/`
+ * documents `@gild-ui/next`. A package of the platform that one page covers, not a section of its own.
+ */
+export const platformGuides: Readonly<
+  Partial<Record<PlatformSection, Readonly<Record<string, string>>>>
+> = {
+  vue: { nuxt: 'packages/nuxt/README.md' },
+}
+
 const MARKDOWN_COMPONENTS = { components: ['Preview', 'CodeBlock'], members: {} }
 
 /** What each of the sections of the other platforms documents. */

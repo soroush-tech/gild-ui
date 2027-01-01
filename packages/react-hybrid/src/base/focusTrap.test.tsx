@@ -1,10 +1,9 @@
 import { render } from '@testing-library/react'
-import type { ComponentType } from 'react'
 import { platform } from '#root/test/platform'
 import { styled } from '../style/styled'
 import { BaseView, useFocusTrap, type FocusTrapOptions } from '.'
 
-const Box = styled(BaseView)() as unknown as ComponentType<Record<string, unknown>>
+const Box = styled(BaseView)()
 
 function Trap(options: Partial<FocusTrapOptions>) {
   const { ref, props } = useFocusTrap({

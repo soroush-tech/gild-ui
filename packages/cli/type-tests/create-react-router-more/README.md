@@ -14,7 +14,7 @@ between them with no reload.
 - `src/theme/themes.ts` holds the light and the dark theme: make them your own.
 - `src/components/SchemeSwitch.tsx` switches the theme with `useSwitchTheme`; the browser keeps the
   choice, and the app shows it as it starts.
-- `src/theme/setup.ts` configures the engine once, with the theme the app starts in; `src/main.tsx` runs it first.
+- `src/theme/setup.ts` configures the engine once, with the theme the app starts in; `src/main.tsx` imports it first, before any other module.
 - `src/pages/items/` lists the sample items of `src/data/items.ts`, and `src/pages/item/` shows one: both read them through `src/data/api.ts`.
 - [SWR](https://swr.vercel.app): the home page's `Greeting` and the items pages read `src/data/api.ts` with SWR, and the form sends its values with a mutation.
 - [Redux Toolkit](https://redux-toolkit.js.org): `src/state/store.ts` holds the home page's count, in a slice of the store `src/main.tsx` provides.

@@ -1,4 +1,5 @@
 import { fireEvent, screen } from '@testing-library/react'
+import { darkTheme } from '@gild-ui/core/theme'
 import { platform } from '#root/test/platform'
 import { renderThemed } from '#root/test/render'
 import { StyleSheet } from '../engine/styleEngine'
@@ -140,6 +141,55 @@ describe('ControlRoot', () => {
         native: { 'aria-label': 'Three stars', 'aria-labelledby': 'field-label' },
       })
     )
+  })
+
+  it('hides its input and its name on the web, in the looks of the slots `input` and `text`', () => {
+    const theme = {
+      ...darkTheme,
+      components: {
+        Checkbox: { styleOverrides: { input: { cursor: 'wait' }, text: { color: '#ff0000' } } },
+      },
+    }
+    renderThemed(
+      <Control
+        type="checkbox"
+        isChecked
+        themeName="Checkbox"
+        label="All"
+        labelProps={{ style: quiet }}
+        inputProps={{ 'data-testid': 'input' }}
+      />,
+      theme
+    )
+    platform.select({
+      web: () => {
+        expect(platform.painted('input')).toMatchObject({
+          position: 'absolute',
+          width: 0,
+          height: 0,
+          opacity: 0,
+          marginTop: 0,
+          paddingTop: 0,
+          pointerEvents: 'none',
+          cursor: 'wait',
+        })
+        expect(getComputedStyle(screen.getByText('All'))).toMatchObject({
+          position: 'absolute',
+          width: '1px',
+          height: '1px',
+          marginTop: '-1px',
+          paddingTop: '0px',
+          borderTopWidth: '0px',
+          overflowX: 'hidden',
+          clip: 'rect(0px 0px 0px 0px)',
+          whiteSpace: 'nowrap',
+          color: 'rgb(255, 0, 0)',
+          opacity: '0.5',
+        })
+      },
+      // A phone has no input and no hidden text: the pressable is named.
+      native: () => expect(platform.hostProps('input')['aria-label']).toBe('All'),
+    })()
   })
 
   it('tells a press in and out on a phone, and is named by its own test id with no input id', () => {

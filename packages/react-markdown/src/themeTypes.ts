@@ -1,4 +1,6 @@
-import type { ThemeSyntax } from '@gild-ui/shared/markdown/codeBlockData'
+// `theme.syntax` is the core's (`@gild-ui/core/syntax`), declared once for the three markdown packages.
+// This import loads it: every entry imports this file, so the declarations of each reach that entry.
+import '@gild-ui/core/syntax'
 
 /**
  * Per-theme overrides for the `Mermaid` renderer, merged over (and winning against) its default
@@ -32,7 +34,7 @@ export type CodeBlockSlot = 'root' | 'surface'
 
 // This package renders through Gild UI's `styled`, so its named roots (`MarkdownEditor`,
 // `MarkdownPreview`, `MarkdownToolbar`, `CodeBlock`) resolve `theme.components` at run time. One
-// block registers their slots on `@gild-ui/react`'s `ThemeComponents` and the two theme keys
+// block registers their slots on `@gild-ui/react`'s `ThemeComponents` and `theme.mermaid`
 // on the core's `ThemeShape` (its entry for our own packages, `@gild-ui/core/internal`); every entry
 // of this package imports this file, so an app that imports any of them has
 // `theme.components.MarkdownPreview` and `theme.syntax` typed. `ComponentConfig` comes
@@ -58,11 +60,5 @@ declare module '@gild-ui/core/internal' {
   interface ThemeShape {
     /** Per-theme overrides for the `Mermaid` renderer's mermaid `themeVariables`. */
     mermaid?: MermaidThemeVariables
-    /**
-     * Syntax-highlighting tokens for `CodeBlock` - see `syntaxDark`/`syntaxLight`. Optional
-     * only so `design-system`'s own `darkTheme` literal still satisfies `ThemeShape` in this
-     * monorepo's source-consuming builds; `CodeBlock` requires it in practice (no fallback).
-     */
-    syntax?: ThemeSyntax
   }
 }

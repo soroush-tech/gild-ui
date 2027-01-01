@@ -39,6 +39,9 @@ const keepUseClient = {
 
 export default defineConfig({
   ...platformBuild(new URL('package.json', import.meta.url)),
+  // The declarations of the CommonJS build keep an import that loads a package for its declarations
+  // alone (`import '@gild-ui/core/syntax'`, which adds `theme.syntax`), as the ESM build's do.
+  dts: { sideEffects: true },
   plugins: [keepUseClient],
   // The plugin above keeps the directives, so the bundler's warning about them says nothing new.
   inputOptions: {

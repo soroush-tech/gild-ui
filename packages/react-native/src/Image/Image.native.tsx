@@ -1,4 +1,4 @@
-import { useState, type ComponentType } from 'react'
+import { useState } from 'react'
 import { mergeOverrides } from '../platform/overrides'
 import { styled } from '@gild-ui/react-core/style/styled'
 import {
@@ -20,7 +20,7 @@ const ImageRoot = styled('img', {
   label: 'image',
   shouldForwardProp: imageShouldForwardProp,
   systemProps: imageSystemProps,
-})() as ComponentType<Record<string, unknown>>
+})<Omit<ImageProps, 'style'> & { source?: { uri: string } }>()
 
 export function Image({
   src,

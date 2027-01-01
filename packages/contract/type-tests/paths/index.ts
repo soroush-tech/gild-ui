@@ -104,6 +104,7 @@ import * as TypographyEntry from '@gild-ui/react/Typography'
 import * as ViewEntry from '@gild-ui/react/View'
 import * as ZoomEntry from '@gild-ui/react/Zoom'
 import * as catalogEntry from '@gild-ui/react/catalog'
+import * as cookieEntry from '@gild-ui/react/cookie'
 import * as cssEntry from '@gild-ui/react/css'
 import * as engineEntry from '@gild-ui/react/engine'
 import * as keyframesEntry from '@gild-ui/react/keyframes'
@@ -189,6 +190,7 @@ export const entries = [
   ViewEntry,
   ZoomEntry,
   catalogEntry,
+  cookieEntry,
   cssEntry,
   engineEntry,
   keyframesEntry,

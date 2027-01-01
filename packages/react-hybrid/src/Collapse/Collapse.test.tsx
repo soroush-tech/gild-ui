@@ -1,5 +1,5 @@
 import { screen } from '@testing-library/react'
-import { resetForTests } from 'umber-style/testing'
+import { resetForTests } from '@umber-style/react-hybrid/testing'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import type { CollapseProps } from '@gild-ui/react-core/Collapse/Collapse.types'
 import { platform } from '#root/test/platform'

@@ -1,13 +1,13 @@
 import { fireEvent, screen } from '@testing-library/react'
-import { useRef, type ComponentType } from 'react'
+import { useRef } from 'react'
 import { platform } from '#root/test/platform'
 import { renderThemed } from '#root/test/render'
 import { styled } from '../style/styled'
 import { BasePressable, BaseTextInput, BaseView, keepFocusProps, useFieldFrame } from '.'
 
 const Button = styled(BasePressable)()
-const Frame = styled(BaseView)() as unknown as ComponentType<Record<string, unknown>>
-const Field = styled(BaseTextInput)() as unknown as ComponentType<Record<string, unknown>>
+const Frame = styled(BaseView)()
+const Field = styled(BaseTextInput)()
 
 describe('keepFocusProps', () => {
   it('keeps a press of the mouse from moving the focus on the web, and is nothing on a phone', () => {

@@ -5,9 +5,10 @@ import { describe, expect, it } from 'vitest'
 
 // `StyleRegistry` is a client component, and the root layout that renders it is a server component.
 // An app's bundler decides from the first line of each built file: the engine's module starts with
-// `'use client'`, so the layout gets the registry as a reference to a client component. This entry is
-// a re-export with no directive of its own, as `Direction` of `@gild-ui/react` is: a layout imports
-// it, and nothing of it runs on the server but the reference. This reads the build and the engine's.
+// `'use client'`, so the layout gets the registry as a reference to a client component (through the
+// engine's `react-server` build, which hands it the theme choices of the request). This entry is a
+// re-export with no directive of its own, as `Direction` of `@gild-ui/react` is: a layout imports it,
+// and Next.js picks the engine's build for it. This reads the build and the engine's.
 const dist = join(process.cwd(), 'dist')
 const directive = '"use client";'
 const require = createRequire(join(process.cwd(), 'package.json'))

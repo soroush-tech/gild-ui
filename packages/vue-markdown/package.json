@@ -1,6 +1,6 @@
 {
   "name": "@gild-ui/vue-markdown",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "The markdown viewer of Gild UI for Vue, with the names, props and theme of @gild-ui/react-markdown - Preview and CodeBlock.",
   "keywords": [
     "markdown",
@@ -86,7 +86,7 @@
     "@gild-ui/shared": "workspace:^",
     "@soroush.tech/styled-system": "6.1.1",
     "@types/hast": "^3.0.5",
-    "@umber-style/motion": "0.24.1",
+    "@umber-style/motion": "0.28.0",
     "property-information": "^7.2.0"
   },
   "peerDependencies": {
@@ -97,7 +97,7 @@
     "@gild-ui/vue": "workspace:*",
     "@soroush.tech/eslint-config": "workspace:*",
     "@types/node": "^26.6.12",
-    "@umber-style/vue": "0.24.1",
+    "@umber-style/vue": "0.28.0",
     "@vitest/coverage-v8": "^5.1.2",
     "@vue/test-utils": "^2.6.0",
     "jsdom": "^31.3.0",
