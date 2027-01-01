@@ -410,6 +410,14 @@ jobs:
           - lang: ts
             pm: npm
             flags: --init --framework astro-vue --add pinia
+          # Nuxt, with Gild UI's module: the starter on a server, its Vue recipes and sample data;
+          # init on the minimal app of `npm create nuxt`, then TanStack Query's plugin.
+          - lang: ts
+            pm: pnpm
+            flags: --framework nuxt --render ssr --sample-data --with tanstack-query,msw,pinia,vee-validate
+          - lang: ts
+            pm: npm
+            flags: --init --framework nuxt --add tanstack-query
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7

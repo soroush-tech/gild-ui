@@ -70,7 +70,7 @@
     "prepublishOnly": "pnpm build"
   },
   "dependencies": {
-    "@umber-style/vite-vue": "0.26.0"
+    "@umber-style/vite-vue": "0.28.0"
   },
   "peerDependencies": {
     "@gild-ui/vue": "workspace:^",
@@ -87,7 +87,7 @@
     "@gild-ui/vue": "workspace:*",
     "@soroush.tech/eslint-config": "workspace:*",
     "@types/node": "^26.6.12",
-    "@umber-style/vue": "0.26.0",
+    "@umber-style/vue": "0.28.0",
     "@vitest/coverage-v8": "^5.1.2",
     "oxlint": "^1.99.0",
     "tsdown": "^0.23.12",

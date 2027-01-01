@@ -154,6 +154,9 @@ const left: Record<string, Names> = {
   },
   './Direction': { values: [], types: ['DirectionProps'] },
   './engine': { values: ['CacheProvider'], types: [] },
+  // The server entry of the web also extracts the CSS of a page with the engine's server style sheet;
+  // Vue's is `extractPageStyles` of its `/engine`.
+  './server': { values: ['styleServer'], types: [] },
   // React's `TooltipForwardedProps` types the props its child is cloned with; a Vue child is a slot.
   './Tooltip': { values: [], types: ['TooltipForwardedProps'] },
   './Modal': {

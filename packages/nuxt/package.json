@@ -1,0 +1,101 @@
+{
+  "name": "@gild-ui/nuxt",
+  "version": "0.5.0",
+  "description": "The Nuxt module of Gild UI: each page is styled in its first HTML, with the theme script, the theme cookies and, when asked for, the static styles of the app in CSS files.",
+  "keywords": [
+    "design-system",
+    "vue",
+    "nuxt",
+    "nuxt-module",
+    "umberstyle",
+    "ssr"
+  ],
+  "author": "Masoud Soroush <masoud@soroush.tech>",
+  "license": "MIT",
+  "homepage": "https://gild-ui.soroush.design/vue/nuxt/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/soroush-tech/gild-ui.git",
+    "directory": "packages/nuxt"
+  },
+  "bugs": {
+    "url": "https://github.com/soroush-tech/gild-ui/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "release-notes"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./cookie": "./src/cookie.ts"
+  },
+  "types": "./src/index.ts",
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "import": {
+          "types": "./dist/index.d.mts",
+          "default": "./dist/index.mjs"
+        },
+        "require": {
+          "types": "./dist/index.d.cts",
+          "default": "./dist/index.cjs"
+        }
+      },
+      "./cookie": {
+        "import": {
+          "types": "./dist/cookie.d.mts",
+          "default": "./dist/cookie.mjs"
+        },
+        "require": {
+          "types": "./dist/cookie.d.cts",
+          "default": "./dist/cookie.cjs"
+        }
+      }
+    },
+    "main": "./dist/index.cjs",
+    "module": "./dist/index.mjs",
+    "types": "./dist/index.d.mts"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "lint": "oxlint --deny-warnings",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "prepublishOnly": "pnpm build"
+  },
+  "dependencies": {
+    "@nuxt/kit": "^4.7.1",
+    "@umber-style/nuxt": "0.28.0",
+    "@umber-style/server": "0.28.0",
+    "@umber-style/vite-vue": "0.28.0",
+    "@umber-style/vue": "0.28.0"
+  },
+  "peerDependencies": {
+    "@gild-ui/vue": "workspace:^",
+    "nuxt": "^4.7.1",
+    "vite": "^8.0.0",
+    "vue": "^3.5.0"
+  },
+  "peerDependenciesMeta": {
+    "vite": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@gild-ui/vue": "workspace:*",
+    "@soroush.tech/eslint-config": "workspace:*",
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
+    "nuxt": "^4.7.1",
+    "oxlint": "^1.99.0",
+    "tsdown": "^0.23.12",
+    "typescript": "~7.1.2",
+    "vitest": "^5.1.2",
+    "vue": "^3.5.48"
+  }
+}

@@ -1,4 +1,10 @@
-import { APP_PACKAGE, CORE_PACKAGE, HYBRID_PACKAGE, VUE_PACKAGE } from '../designSystemPackage'
+import {
+  APP_PACKAGE,
+  CORE_PACKAGE,
+  HYBRID_PACKAGE,
+  NUXT_PACKAGE,
+  VUE_PACKAGE,
+} from '../designSystemPackage'
 
 /** The first line of every file init writes: a second run finds its own files by it. */
 export const MARKER = '// Set up by Gild UI (@gild-ui/cli init).'
@@ -149,6 +155,20 @@ export function Providers(${props}) {
 `
 }
 
+/** A plugin of the engine the setup module gives `configure`: its import, and the call that makes it. */
+export interface SetupPlugin {
+  importLine: string
+  call: string
+}
+
+/**
+ * The plugin a Nuxt app's setup gives the engine: the theme cookies, which keep each theme choice in a
+ * cookie too, so the server renders the chosen theme (`@gild-ui/nuxt` reads them).
+ */
+export const NUXT_SETUP_PLUGINS: readonly SetupPlugin[] = [
+  { importLine: `import { themeCookie } from '${NUXT_PACKAGE}/cookie'`, call: 'themeCookie()' },
+]
+
 /**
  * The one module that configures the engine, for the whole program: `setup()` gives it the theme
  * the app starts in, which is what a server component reads with no provider above it, and what the
@@ -167,6 +187,7 @@ export function createSetupSource({
   themes = { name: 'themes', isDefault: true },
   theme,
   appPackage = APP_PACKAGE,
+  plugins = [],
 }: {
   isTypeScript: boolean
   lead?: string
@@ -175,18 +196,23 @@ export function createSetupSource({
   theme: string
   /** The package whose engine it configures: the React package, or the Vue one. */
   appPackage?: string
+  /** The plugins of the engine it gives `configure`, each with its import. None by default. */
+  plugins?: readonly SetupPlugin[]
 }): string {
   const binding = themes.isDefault ? themes.name : `{ ${themes.name} }`
+  const pluginImports = plugins.map(({ importLine }) => `${importLine}\n`).join('')
+  const pluginList =
+    plugins.length > 0 ? `, plugins: [${plugins.map(({ call }) => call).join(', ')}]` : ''
   return `${lead} Configures the engine once for the whole program.
 // What a server component reads with no provider above it, and what the page shows until the
 // browser hydrates, is the theme the app starts in. Importing this module configures the engine,
 // so every entry of the app imports it first, before any module that styles; the same call again
 // does nothing.
 import { configure } from '${appPackage}/engine'
-import ${binding} from '${themesImport}'
+${pluginImports}import ${binding} from '${themesImport}'
 
 export function setup()${isTypeScript ? ': void' : ''} {
-  configure({ serverTheme: ${theme} })
+  configure({ serverTheme: ${theme}${pluginList} })
 }
 
 setup()
@@ -369,6 +395,22 @@ ${isTypeScript ? "import type { App } from 'vue'\n" : ''}${imports.map((line) =>
 export function installPlugins(app${isTypeScript ? ': App): App' : ')'} {
 ${uses}  return app
 }
+`
+}
+
+/**
+ * The Nuxt plugin that installs the app's Vue plugins (`installPlugins` of the plugins module at
+ * `pluginsImport`) on each Vue app Nuxt creates: on a server, one for each request; in the browser, one.
+ */
+export function createNuxtPluginSource(pluginsImport: string): string {
+  return `${MARKER} Installs the app's Vue plugins on each Vue app Nuxt creates.
+import { defineNuxtPlugin } from 'nuxt/app'
+import { installPlugins } from '${pluginsImport}'
+
+// Nuxt runs it as it creates each Vue app: on a server, one for each request; in the browser, one.
+export default defineNuxtPlugin((nuxtApp) => {
+  installPlugins(nuxtApp.vueApp)
+})
 `
 }
 

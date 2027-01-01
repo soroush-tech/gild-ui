@@ -1,7 +1,11 @@
 import { describe, it, expect } from 'vitest'
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
+import { repoRoot } from './node/repoRoot'
 import { platformComponentsOf, platformMembersOf } from './node/platformComponents'
 import {
   isPlatformSection,
+  platformGuides,
   platformSectionIds,
   platformSections,
   platformOnly,
@@ -70,6 +74,19 @@ describe('platformSections', () => {
       styled: '/style/#styledcomponent',
     })
     for (const name of Object.keys(reactDocsOf)) expect(componentByName.has(name), name).toBe(false)
+  })
+
+  it('gives the Nuxt module a lowercase page of the Vue section, its README, which no component takes', () => {
+    expect(platformGuides).toEqual({ vue: { nuxt: 'packages/nuxt/README.md' } })
+    for (const id of platformSectionIds) {
+      for (const [guide, file] of Object.entries(platformGuides[id] ?? {})) {
+        expect(guide, guide).toMatch(/^[a-z]/)
+        expect(platformSections[id].components.map((name) => name.toLowerCase())).not.toContain(
+          guide
+        )
+        expect(existsSync(join(repoRoot(), file)), file).toBe(true)
+      }
+    }
   })
 
   it('names the entry points React has no counterpart of', () => {

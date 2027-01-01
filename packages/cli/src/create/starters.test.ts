@@ -51,7 +51,12 @@ const ENTRIES: Record<string, Record<string, string>> = {
     'src/pages/index/Page.test': '../../theme/setup',
   },
   'astro-vue': { 'src/components/Home.test': '../theme/setup' },
+  // Nuxt runs the setup module itself, from Gild UI's module: the tests import it first.
+  nuxt: { 'app/components/Home.test': '../theme/setup' },
 }
+
+// The setup module of each starter, by its path without the extension: Nuxt's code folder is app/.
+const setupOf = (name: string) => (name === 'nuxt' ? 'app/theme/setup' : 'src/theme/setup')
 
 describe('every starter', () => {
   describe.each(Object.entries(STARTERS))('%s', (name, starter) => {
@@ -67,7 +72,7 @@ describe('every starter', () => {
         const byStem = new Map(
           files.map(({ path, content }) => [path.replace(/\.[jt]sx?$/, ''), content])
         )
-        expect(isSetupRunOnImport(byStem.get('src/theme/setup')!)).toBe(true)
+        expect(isSetupRunOnImport(byStem.get(setupOf(name))!)).toBe(true)
         for (const [stem, specifier] of Object.entries(ENTRIES[name])) {
           expect(isFirstImport(byStem.get(stem)!, specifier), stem).toBe(true)
         }

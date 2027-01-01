@@ -16,6 +16,7 @@
     "@gild-ui/vue",
     "@gild-ui/vue-markdown",
     "@gild-ui/next",
+    "@gild-ui/nuxt",
     "@gild-ui/vite-react",
     "@gild-ui/vite-vue",
     "@gild-ui/mcp",

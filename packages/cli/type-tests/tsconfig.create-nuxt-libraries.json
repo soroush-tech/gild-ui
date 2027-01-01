@@ -1,0 +1,33 @@
+{
+  // The TypeScript of the Nuxt app create writes with the Vue libraries: create-nuxt-libraries/ is the starter's output, kept in sync by
+  // src/create/nuxt/nuxt.test.ts. The app's own tsconfig.json reads what `nuxt prepare` writes in
+  // .nuxt, which the smoke test runs before vue-tsc on a whole app; here tsc reads the TypeScript
+  // files with settings of their own, a component as vue-shim.d.ts says, and the design system's
+  // built types next to this package, as an app reads the published ones. nuxt.config.ts is left
+  // to the smoke test: its `gild` key is typed by what `nuxt prepare` writes.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "skipLibCheck": true,
+    "types": ["vite/client"],
+    "paths": {
+      "@gild-ui/vue": ["../../vue/dist/index.d.mts"],
+      "@gild-ui/vue/*": ["../../vue/dist/*.d.mts"],
+      "@gild-ui/core/*": ["../../core/dist/*.d.mts"],
+      "@gild-ui/nuxt/*": ["../../nuxt/dist/*.d.mts"]
+    }
+  },
+  "include": [
+    "./create-nuxt-libraries/app/**/*.ts",
+    "./create-nuxt-libraries/vitest.config.ts",
+    "./vue-shim.d.ts"
+  ]
+}

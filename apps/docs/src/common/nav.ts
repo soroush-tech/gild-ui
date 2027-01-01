@@ -6,6 +6,7 @@ import {
   componentSpecsPath,
   entryGuides,
   markdownComponents,
+  platformGuides,
   platformSections,
   reactHooks,
   sections,
@@ -239,8 +240,8 @@ const markdownRail: RailItem[] = [
   },
 ]
 
-// A package with an overview and its releases.
-const overviewRail = (pkg: 'cli' | 'mcp' | PlatformSection): RailItem[] => [
+// A package with an overview and its releases, and between them its lowercase pages (`guides`).
+const overviewRail = (pkg: 'cli' | 'mcp' | PlatformSection, guides: NavItem[] = []): RailItem[] => [
   HOME,
   PACKAGES_ITEM,
   {
@@ -254,6 +255,7 @@ const overviewRail = (pkg: 'cli' | 'mcp' | PlatformSection): RailItem[] => [
         label: 'Get started',
         items: [
           { label: 'Overview', href: sectionPath(pkg, '/') },
+          ...guides,
           { label: 'Releases', href: sectionPath(pkg, '/releases/') },
         ],
       },
@@ -262,12 +264,17 @@ const overviewRail = (pkg: 'cli' | 'mcp' | PlatformSection): RailItem[] => [
 ]
 
 // Vue, React Native, their markdown packages and React Hybrid: the overview, the releases, and a
-// page per component - its README; the live example is on the React page of the same component.
+// page per component - its README; the live example is on the React page of the same component. A
+// lowercase page of the section (`/vue/nuxt/`) is listed with the overview.
 const platformRail = (pkg: PlatformSection): RailItem[] => {
   const { components, members } = platformSections[pkg]
   const href = (name: string) => sectionPath(pkg, `/${name}/`)
+  const guides = Object.keys(platformGuides[pkg] ?? {}).map((guide) => ({
+    label: guide[0].toUpperCase() + guide.slice(1),
+    href: href(guide),
+  }))
   return [
-    ...overviewRail(pkg),
+    ...overviewRail(pkg, guides),
     {
       id: 'components',
       label: 'Components',

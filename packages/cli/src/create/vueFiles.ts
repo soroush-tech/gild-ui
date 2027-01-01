@@ -8,6 +8,7 @@ import {
   createThemesSource,
   createVuePluginsSource,
   createVueProvidersSource,
+  type SetupPlugin,
 } from '#src/templates/templates'
 import { LIBRARY_NAMES, VUE_PLUGINS } from './libraries'
 import type { StarterFacts, StarterFile } from './starters'
@@ -37,33 +38,47 @@ export function createVuePluginsFile(
   return createVuePluginsSource({ isTypeScript, plugins })
 }
 
-/** The theme files every Vue starter writes in `src/theme`. */
-export function createVueThemeFiles(facts: StarterFacts): StarterFile[] {
+/**
+ * The theme files every Vue starter writes in the `theme` folder of its code folder, `codeFolder`
+ * (`src/`, or Nuxt's `app/`), the setup giving the engine `setupPlugins`.
+ */
+export function createVueThemeFiles(
+  facts: StarterFacts,
+  { codeFolder = 'src/', setupPlugins = [] }: VueThemeOptions = {}
+): StarterFile[] {
   const { isTypeScript, scheme } = facts
   const x = isTypeScript ? 'ts' : 'js'
+  const folder = `${codeFolder}theme`
   return [
     {
-      path: `src/theme/themes.${x}`,
+      path: `${folder}/themes.${x}`,
       content: createThemesSource({ isTypeScript, appPackage: VUE_PACKAGE }),
     },
     {
-      path: `src/theme/setup.${x}`,
+      path: `${folder}/setup.${x}`,
       content: createSetupSource({
         isTypeScript,
         themesImport: './themes',
         theme: `themes.${scheme}`,
         appPackage: VUE_PACKAGE,
+        plugins: setupPlugins,
       }),
     },
     {
-      path: 'src/theme/Providers.vue',
+      path: `${folder}/Providers.vue`,
       content: createVueProvidersSource({ isTypeScript, scheme, themesImport: './themes' }),
     },
     {
-      path: `src/theme/plugins.${x}`,
-      content: createVuePluginsFile(facts, `src/theme/plugins.${x}`, 'src/'),
+      path: `${folder}/plugins.${x}`,
+      content: createVuePluginsFile(facts, `${folder}/plugins.${x}`, codeFolder),
     },
   ]
+}
+
+/** Where a Vue starter writes its theme files, and the plugins of the engine its setup gives `configure`. */
+interface VueThemeOptions {
+  codeFolder?: string
+  setupPlugins?: readonly SetupPlugin[]
 }
 
 /** What a Vue starter's package.json lists of its own: its scripts and its framework's packages. */
@@ -71,6 +86,10 @@ interface VueApp {
   scripts: Readonly<Record<string, string>>
   /** The script that typechecks it, in TypeScript: vue-tsc, when not given. */
   typecheck?: string
+  /** The script that runs its tests: Vitest, when not given. */
+  test?: string
+  /** The packages of Gild UI it adds to the Vue package and the core, at their version. */
+  gildPackages?: readonly string[]
   dependencies: readonly Package[]
   devDependencies: readonly Package[]
 }
@@ -82,7 +101,7 @@ interface VueApp {
  */
 export function createVuePackageJson(
   { packageName, isTypeScript, libraries, version }: StarterFacts,
-  { typecheck = 'vue-tsc --noEmit', ...app }: VueApp
+  { typecheck = 'vue-tsc --noEmit', test = 'vitest run', gildPackages = [], ...app }: VueApp
 ): string {
   const libraryPackages = getLibraryPackages(libraries, 'vue')
   const packageJson = {
@@ -93,11 +112,12 @@ export function createVuePackageJson(
     scripts: {
       ...app.scripts,
       ...(isTypeScript ? { typecheck } : {}),
-      test: 'vitest run',
+      test,
     },
     dependencies: {
       [VUE_PACKAGE]: toDeclaredRange(version),
       [CORE_PACKAGE]: toDeclaredRange(version),
+      ...Object.fromEntries(gildPackages.map((name) => [name, toDeclaredRange(version)])),
       ...pickVersions([...libraryPackages.dependencies, ...app.dependencies]),
     },
     devDependencies: {

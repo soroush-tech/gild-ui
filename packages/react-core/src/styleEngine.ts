@@ -29,6 +29,7 @@ export {
   setNonceSource,
   StyleSheet,
   subtract,
+  themeAttributes,
   themeClass,
   ThemeProvider,
   ThemeScript,
@@ -47,6 +48,7 @@ export type {
   AlphaColor,
   DirectionProps,
   LiveValue,
+  ThemeChoices,
   ThemeScriptOptions,
   ThemeScriptProps,
 } from '@umber-style/react'

@@ -30,6 +30,11 @@ export interface AddFacts {
   packageManager: PackageManager
   /** The app is built on Next.js, whose component with state is a client component. */
   isNext: boolean
+  /**
+   * The app is built on Nuxt, which builds with Vite: msw's recipe writes the plugin that starts it,
+   * and its worker goes in `public/`.
+   */
+  isNuxt: boolean
   /** The app runs its tests with Vitest, so msw's recipe writes their setup. */
   hasVitest: boolean
   /** A `vite.config` of the app serves msw's worker already (`msw/vite`). */
@@ -98,6 +103,7 @@ function renderRecipeFiles(facts: AddFacts, root: string): { path: string; conte
     facts.isTypeScript ? 'ts' : 'js',
     facts.ui,
     ...(facts.isNext ? ['next'] : []),
+    ...(facts.isNuxt ? ['nuxt'] : []),
     ...(facts.hasVitest ? ['vitest'] : []),
   ])
   const files: { path: string; content: string }[] = []
@@ -219,7 +225,13 @@ and install it: ${plugin.use}`
 /** The lines msw's recipe leaves to the developer: its plugin, its start and its tests. */
 function planMswSteps(plan: Plan, facts: AddFacts, files: readonly { path: string }[]): void {
   const { codeFolder, isTypeScript } = facts
-  if (!facts.hasMswPlugin) {
+  if (facts.isNuxt) {
+    // Nuxt serves public/ from the root of the site, where the browser registers the worker, and
+    // the recipe's plugin starts the mock API.
+    plan.manual.push(
+      "Copy the mock API's worker into public/, which Nuxt serves: npx msw init public --save, or msw init public --no-save && first in the dev and build scripts."
+    )
+  } else if (!facts.hasMswPlugin) {
     plan.manual.push(
       "Serve the mock API's worker from Vite: in vite.config, import { msw } from 'msw/vite' and add msw({ mode: 'worker-only' }) to plugins."
     )
@@ -228,9 +240,11 @@ function planMswSteps(plan: Plan, facts: AddFacts, files: readonly { path: strin
     facts.ui === 'vue'
       ? "vike-vue's +onBeforeRenderClient, or the root of a Vue app (src/main)"
       : "the root of a Vite app (src/main), Vike's +onRenderClient or +client, or React Router's app/entry.client"
-  plan.manual.push(
-    `Start the mock API before the app renders in the browser: await startMocks(), of ${codeFolder}mocks/start, in the code that renders it there - ${where}.`
-  )
+  if (!facts.isNuxt) {
+    plan.manual.push(
+      `Start the mock API before the app renders in the browser: await startMocks(), of ${codeFolder}mocks/start, in the code that renders it there - ${where}.`
+    )
+  }
   const setupTests = `${codeFolder}mocks/setupTests.${isTypeScript ? 'ts' : 'js'}`
   if (files.some((file) => file.path === setupTests)) {
     plan.manual.push(

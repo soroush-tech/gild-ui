@@ -1,6 +1,6 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join, parse } from 'node:path'
+import { dirname, join, parse, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
@@ -15,6 +15,7 @@ import {
   internalsDependency,
   oneThemeSyntax,
   phoneBuilds,
+  serverOnly,
   sharedIsNeutral,
   specifiersOf,
   typeOnlyOf,
@@ -692,6 +693,71 @@ describe('oneThemeSyntax', () => {
   })
 })
 
+describe('serverOnly', () => {
+  const dist = (base: string) => ({
+    import: { types: `./dist/${base}.d.mts`, default: `./dist/${base}.mjs` },
+    require: { types: `./dist/${base}.d.cts`, default: `./dist/${base}.cjs` },
+  })
+  const lines = () =>
+    serverOnly(root)
+      .problems.map((line) => line.replaceAll('\\', '/'))
+      .sort()
+
+  beforeEach(() =>
+    manifest('web', {
+      exports: { '.': './src/index.ts', './server': './src/server/index.ts' },
+      publishConfig: {
+        exports: { '.': dist('index'), './server': { browser: null, ...dist('server') } },
+      },
+    })
+  )
+
+  it('lets the module of an entry closed to the browser, and the tests, load a server module', () => {
+    write(
+      'web/src/server/index.ts',
+      "export { withThemeCookies } from '@umber-style/server/request'\n"
+    )
+    write('web/src/server/index.test.ts', "import 'node:async_hooks'\n")
+    write('web/src/index.ts', "export { themeCookie } from '@umber-style/server/cookie'\n")
+    write(
+      'web/dist/server.mjs',
+      'export { withThemeCookies } from "@umber-style/server/request";\n'
+    )
+    write(
+      'web/dist/server.d.cts',
+      'export { withThemeCookies } from "@umber-style/server/request";\n'
+    )
+    write('web/dist/index.mjs', 'export { themeCookie } from "@umber-style/server/cookie";\n')
+    write('notes/README.md', "import 'node:async_hooks'\n")
+    // A package published from `dist` alone: its closed entry has no source in `exports`.
+    manifest('built', {
+      publishConfig: { exports: { './server': { browser: null, ...dist('server') } } },
+    })
+    write('built/dist/server.cjs', 'exports.x = require("@umber-style/server/request");\n')
+    expect(lines()).toEqual([])
+    // A folder named by a relative path reads the same.
+    expect(serverOnly(relative(process.cwd(), root)).problems).toEqual([])
+  })
+
+  it('names any other file that loads a server module, or imports the module of such an entry', () => {
+    write('web/src/server/index.ts', 'export {}\n')
+    write('web/src/index.ts', "export * from './server'\n")
+    write('web/src/cookie.ts', "import { AsyncLocalStorage } from 'node:async_hooks'\n")
+    write('web/dist/index.mjs', 'import "./server.mjs";\nimport "async_hooks";\n')
+    write('web/dist/chunk.cjs', 'require("@umber-style/server/request");\n')
+    write('plain/src/a.ts', "import '@umber-style/server/request'\n")
+    manifest('plain')
+    expect(lines()).toEqual([
+      'plain/src/a.ts imports @umber-style/server/request, which only a server may load: import it in an entry closed to the browser',
+      'web/dist/chunk.cjs imports @umber-style/server/request, which only a server may load: import it in an entry closed to the browser',
+      'web/dist/index.mjs imports ./server.mjs, an entry closed to the browser',
+      'web/dist/index.mjs imports async_hooks, which only a server may load: import it in an entry closed to the browser',
+      'web/src/cookie.ts imports node:async_hooks, which only a server may load: import it in an entry closed to the browser',
+      'web/src/index.ts imports ./server, an entry closed to the browser',
+    ])
+  })
+})
+
 describe('checkLayers', () => {
   it('runs every guard', () => {
     for (const path of HYBRID_REACT_IMPORTS) write(`react-core/src/${path}.ts`, 'export {}\n')
@@ -705,6 +771,7 @@ describe('checkLayers', () => {
       { name: 'hybrid-builds', problems: [] },
       { name: 'phone-builds', problems: [] },
       { name: 'one-theme-syntax', problems: [] },
+      { name: 'server-only', problems: [] },
     ])
   })
 })

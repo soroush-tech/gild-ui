@@ -155,12 +155,20 @@ A `Modal` that teleports renders nothing on a server (the body is not known); on
 `shouldUsePortal` off renders in place. Call `configure` in a module the server and the browser both import
 (`src/theme/setup.ts`, called first in the entry).
 
+The theme the visitor chose is rendered from a cookie as on the web: `themeCookie()` of `@gild-ui/vue/cookie`
+in `configure`, `withThemeCookies` of `@gild-ui/vue/server` around the render of each request, and
+`themeAttributes` of `@gild-ui/vue/ThemeScript` on `<html>` (the README's "The theme the visitor chose").
+`./server` is the entry that loads a server module (`node:async_hooks`): the published `exports` close it to
+a browser build (`browser: null`), and the guard `server-only` of `packages/contract` fails on any other
+file that loads one. Unlike the web's, it has no `styleServer`: Vue's CSS of a page is `extractPageStyles`
+of `/engine`.
+
 ## What is left for later rounds
 
 Every component of `@gild-ui/react` is here. Left: `LayoutProvider`, `useMediaQuery`, `useStyleValue`,
 `withStyle` and `withTheme` (a Vue component does not need the last two), the development warnings of the
-web provider (an unconfigured engine, a theme's `components` checked against the catalog), and the
-`./server` entry. `src/exports.test.ts` holds each entry's names to the contract lists
+web provider (an unconfigured engine, a theme's `components` checked against the catalog), and
+`styleServer` of the `./server` entry. `src/exports.test.ts` holds each entry's names to the contract lists
 (`packages/contract/exports/vue.json` against `react.json`) and lists what is left.
 
 ## Tests

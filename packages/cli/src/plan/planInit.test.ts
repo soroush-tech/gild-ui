@@ -916,6 +916,102 @@ describe('planInit for an Astro app of Vue parts', () => {
   })
 })
 
+describe('planInit for a Nuxt app', () => {
+  const CONFIG = 'export default defineNuxtConfig({\n  devtools: { enabled: true },\n})\n'
+  const APP = '<template>\n  <NuxtPage />\n</template>\n'
+  const nuxt = (
+    overrides: Partial<InitFacts> = {},
+    files: Record<string, string> = {},
+    hasModule = false
+  ) => {
+    const all = { 'nuxt.config.ts': CONFIG, 'app/app.vue': APP, ...files }
+    return createFacts(
+      {
+        root: undefined,
+        rootCandidates: [],
+        nuxt: {
+          packageJson: { dependencies: { nuxt: '^4.7.1', vue: '^3.5.0' } },
+          files: Object.keys(all),
+          hasModule,
+        },
+        ...overrides,
+      },
+      all
+    )
+  }
+
+  it('writes the theme files and the Nuxt plugin in app/, edits the config and app.vue, and installs the module', () => {
+    const plan = planInit(nuxt())
+    expect(plan.creates.map((file) => file.path)).toEqual([
+      'app/theme/themes.ts',
+      'app/theme/Providers.vue',
+      'app/theme/setup.ts',
+      'app/theme/plugins.ts',
+      'app/plugins/gild.ts',
+    ])
+    expect(plan.creates[2].content).toContain("import { themeCookie } from '@gild-ui/nuxt/cookie'")
+    expect(plan.creates[4].content).toContain("import { installPlugins } from '../theme/plugins'")
+    expect(plan.edits.map((edit) => edit.path)).toEqual(['nuxt.config.ts', 'app/app.vue'])
+    expect(plan.edits[0].after).toContain("  modules: ['@gild-ui/nuxt'],\n  gild: {")
+    expect(plan.manual).toEqual([])
+    expect(plan.install?.args).toEqual([
+      'add',
+      '@gild-ui/vue@^0.1.0',
+      '@gild-ui/core@^0.1.0',
+      '@gild-ui/nuxt@^0.1.0',
+      '--ignore-scripts',
+    ])
+  })
+
+  it('writes in theme/ of an app with no app folder, in JavaScript, and installs only what it lacks', () => {
+    const facts = nuxt({ isTypeScript: false, hasDesignSystem: true })
+    const flat = planInit({
+      ...facts,
+      nuxt: { ...facts.nuxt!, files: ['nuxt.config.js', 'app.vue'] },
+      readFile: (path) => ({ 'nuxt.config.js': CONFIG, 'app.vue': APP })[path],
+    })
+    expect(flat.creates.map((file) => file.path)).toEqual([
+      'theme/themes.js',
+      'theme/Providers.vue',
+      'theme/setup.js',
+      'theme/plugins.js',
+      'plugins/gild.js',
+    ])
+    expect(flat.edits[0].after).toContain("setup: '~/theme/setup.js',")
+    expect(flat.install?.args).toEqual(['add', '@gild-ui/nuxt@^0.1.0', '--ignore-scripts'])
+    expect(planInit(nuxt({ hasDesignSystem: true }, {}, true)).install).toBeUndefined()
+  })
+
+  it("leaves the plugin of the app's own, and the config to the developer with a setup module of its own", () => {
+    const plan = planInit(
+      nuxt(
+        {},
+        {
+          'app/plugins/gild.ts': 'export default {}\n',
+          'app/theme/setup.ts': 'export function setup() {}\n',
+        }
+      )
+    )
+    expect(plan.skips.map((skip) => skip.path)).toEqual([
+      'app/theme/setup.ts',
+      'app/plugins/gild.ts',
+    ])
+    expect(plan.edits.map((edit) => edit.path)).toEqual(['app/app.vue'])
+    expect(plan.manual).toEqual([
+      expect.stringContaining('installPlugins(nuxtApp.vueApp)'),
+      expect.stringContaining("Add Gild UI's module to the app's config"),
+    ])
+  })
+
+  it("leaves the setup to the developer when the plugins module is not init's", () => {
+    const plan = planInit(nuxt({}, { 'app/theme/plugins.ts': 'export {}\n' }))
+    expect(plan.edits).toEqual([])
+    expect(plan.manual).toEqual([
+      'Set up the theme by hand: https://gild-ui.soroush.design/vue/nuxt/',
+    ])
+  })
+})
+
 describe('planInit for an app of React Router in framework mode', () => {
   const ROOT = `import { Outlet, Scripts } from 'react-router'
 

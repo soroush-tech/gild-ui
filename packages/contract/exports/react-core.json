@@ -243,6 +243,7 @@
         "rem",
         "setNonceSource",
         "subtract",
+        "themeAttributes",
         "themeClass",
         "themeScript",
         "useStyle",
@@ -259,6 +260,7 @@
         "AlphaColor",
         "DirectionProps",
         "LiveValue",
+        "ThemeChoices",
         "ThemeScriptOptions",
         "ThemeScriptProps"
       ]

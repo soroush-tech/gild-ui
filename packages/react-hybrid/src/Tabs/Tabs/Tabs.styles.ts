@@ -184,9 +184,9 @@ export const tabsIndicatorStyles: SharedStyleFunction<StyleTheme, TabsIndicatorS
     },
     native: {
       transform: keep(
-        (isVertical
+        isVertical
           ? [{ translateY: shift }, { scaleY: scale }]
-          : [{ translateX: shift }, { scaleX: scale }]) as never
+          : [{ translateX: shift }, { scaleX: scale }]
       ),
     },
   }

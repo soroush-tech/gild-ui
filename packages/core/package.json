@@ -149,7 +149,7 @@
     "prepublishOnly": "pnpm build"
   },
   "dependencies": {
-    "@umber-style/core": "0.26.0"
+    "@umber-style/core": "0.28.0"
   },
   "devDependencies": {
     "@gild-ui/docs-content": "workspace:*",

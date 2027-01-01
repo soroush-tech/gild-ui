@@ -19,6 +19,7 @@ body:
         - lab
         - mcp
         - next
+        - nuxt
         - react
         - react-core
         - react-hybrid

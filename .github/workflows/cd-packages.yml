@@ -39,6 +39,7 @@ on:
           - hooks
           - mcp
           - next
+          - nuxt
           - react
           - react-core
           - react-hybrid

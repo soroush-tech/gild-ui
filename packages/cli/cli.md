@@ -95,9 +95,10 @@ default template (less Tailwind and its pictures).
 
 **A Vue app** (`isVueApp`: `vue` in its dependencies, and no `react`) is set up with `@gild-ui/vue`
 (`VUE_PACKAGE`), its Vue checked against the range of `packages/vue/package.json` (`VUE_RANGE`, read
-at build time); it counts as set up when it has that package. `findVueRefusal` takes three shapes and
-refuses a Vue app of any other framework (Nuxt; Vike without vike-vue), and vike-vue below 0.9.5,
-the first to call `+headHtmlEnd`. Each writes the Vue theme files (`planVueThemeFiles`): `themes` and
+at build time); it counts as set up when it has that package. `findVueRefusal` takes four shapes and
+refuses a Vue app of any other framework (Vike without vike-vue), vike-vue below 0.9.5, the first to
+call `+headHtmlEnd`, and a Nuxt below the range of `@gild-ui/nuxt` (`NUXT_RANGE`, read from
+`packages/nuxt/package.json` at build time). Each writes the Vue theme files (`planVueThemeFiles`): `themes` and
 `setup` of the Vue package, `Providers.vue` (`createVueProvidersSource`, whose marker is a comment of
 a template, `VUE_MARKER`; the page's base styles are its own `Global`, as the Vue package has no
 `globalStyles` of the React package's) and `plugins` (`createVuePluginsSource`, `installPlugins(app)`,
@@ -118,6 +119,15 @@ the one place a library's Vue plugin goes):
   holds both changes) and `src/middleware`, which puts `extractPageStyles` of the page's HTML in its
   head; each Vue part is an app of its own, so the line on `<Providers>` is printed. Its fixture is
   `fixtures/astro-vue-app`.
+- **Nuxt** (`planNuxtInit`, `src/plan/nuxtWiring.ts`): the theme files in `app/theme` (`theme` with no
+  `app` folder, `findNuxtBase`), the setup giving the engine `themeCookie()` (`NUXT_SETUP_PLUGINS`),
+  `app/plugins/gild` (`createNuxtPluginSource`, `installPlugins(nuxtApp.vueApp)`), Gild UI's module in
+  `nuxt.config` (`addNuxtModule`: `modules` and `gild: { setup, themeScript }`, in its standard shape -
+  one `export default defineNuxtConfig({` line, no `gild` key, `modules` on one line) and `app.vue`
+  wrapped with `wrapVueLayout`. The module runs the setup and puts each page's styles and the theme
+  script in its head, so init writes no renderer hook. It installs `@gild-ui/nuxt` (`NUXT_PACKAGE`)
+  with the Vue package and the core, or what the app lacks. Its fixture is `fixtures/nuxt-app`, the
+  minimal template of `npm create nuxt`.
 
 The bin is `soroush-design`, the name it had under the former package, so scripts that call it keep
 working; `npx @gild-ui/cli` runs it, as the package has no other bin.
@@ -241,9 +251,19 @@ packages, Vitest with Vue Test Utils, and in TypeScript vue-tsc on TypeScript 6,
   prerendered page), and `src/vueApp` is `@astrojs/vue`'s `appEntrypoint`. Its fixtures are
   `type-tests/create-astro-vue-ssr`, `-ssg` and `-libraries`.
 
+- `templates/nuxt/` (`nuxt`, SSR): Gild UI's module, `@gild-ui/nuxt`, in `nuxt.config.ts` runs the setup
+  and puts each page's styles and the theme script in its head; the theme files are in Nuxt's code
+  folder, `app/theme` (`createVueThemeFiles` with `codeFolder: 'app/'`), the setup giving the engine
+  `themeCookie()`; `app/app.vue` renders `Providers.vue`, `app/plugins/gild` installs the plugins, and
+  `app/error.vue` is the 404 page. The pages read the sample data as they render, an unknown id a
+  `createError` of 404. With msw, `app/plugins/msw.client` starts it, and `dev` and `build` copy its
+  worker into `public/` (`msw init public --no-save`): Nuxt serves only its build's own folder of
+  assets, so msw's Vite plugin cannot ship the worker. Its fixtures are `type-tests/create-nuxt` and
+  `-libraries`; `test:types` reads their `.ts` files with settings of their own, as the app's
+  `tsconfig.json` reads what `nuxt prepare` writes.
+
 `test:types` typechecks their `.ts` files with tsc, reading a component as `type-tests/vue-shim.d.ts`
-says; the smoke test runs vue-tsc (and `astro check`) on a whole app. A Nuxt starter is not written
-yet: its server styles need a Gild package of its own (`@gild-ui/nuxt`), planned.
+says; the smoke test runs vue-tsc (and `astro check`) on a whole app.
 
 ### The Astro starter
 
@@ -346,7 +366,7 @@ its own unless the app sets `agentRules: false`.
    and a second library of one job (`GROUP_JOBS` of `create/libraries.ts`), as `create` refuses two.
 2. `planAdd.ts` plans, reading files only through `AddFacts.readFile`: the recipe's files, from
    `templates/add/<ts|js>/<library>/` (rendered by create's template code, with the flags `ts` or
-   `js`, `next` and `vitest`; a file under `src/` goes in the app's code folder, the one above init's
+   `js`, `next`, `nuxt` and `vitest`; a file under `src/` goes in the app's code folder, the one above init's
    `theme/`, and any other, as `.env`, in its root), each only where the app has none - one with other
    content is skipped and never overwritten; the provider, inside init's `Providers` in their standard
    shape (its one `children` passed on, wrapped in a `createElement` call, and two imports after the
@@ -360,7 +380,9 @@ In a Vue app (`getAppUi`: it has `@gild-ui/vue`), a library is refused when it i
 packages are the Vue ones (`getLibraryPackages(names, 'vue')`), its templates render with the flag
 `vue` (`react` otherwise), and its plugin (`VUE_PLUGINS` of `create/libraries.ts`) goes above
 `return app` in init's `theme/plugins` (`addVuePlugin`), in place of a provider; any other shape gets
-the lines to add.
+the lines to add. A Nuxt app (`isNuxtApp`) builds with Vite of its own, which it does not list: msw is
+not refused there, its recipe renders with the flag `nuxt`, which writes `plugins/msw.client` (it starts
+the mock API), and its lines say to copy the worker into `public/` in place of msw's Vite plugin.
 
 `recipes.ts` holds what no template can say: the provider of each library (TanStack Query's client,
 Redux's store), what it needs of the app, and the closing lines. A second run finds the files, the
@@ -567,5 +589,7 @@ install, and the registry read of `--tag`; no path outside the app, and no symbo
   and once more for React Router with `--add tanstack-query`: each a full build and its own server, as an app runs them.
   For Vue, one `create` row (TypeScript, the Vue libraries, sample data) and one `--init` row with an
   `--add` per framework: `vike-vue` (`--add pinia`), `vue-router` (`--add tanstack-query`) and
-  `astro-vue` (`--add pinia`, after the script adds a part of Gild UI to the page). A Vue app's server
-  writes one `<style data-style>` element, which the rows check for the base styles and a component's.
+  `astro-vue` (`--add pinia`, after the script adds a part of Gild UI to the page) and `nuxt`
+  (`--render ssr`, and `--init --add tanstack-query`, after the script adds a Button to `app.vue`). A
+  Vue app's server writes one `<style data-style>` element, which the rows check for the base styles
+  and a component's.

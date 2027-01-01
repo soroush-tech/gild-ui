@@ -9,12 +9,12 @@ The command line of [Gild UI](https://gild-ui.soroush.design), released with it 
 
 - **`create`** starts a new app: a working boilerplate on Gild UI, with its theme, its
   providers and a few pages in place, ready to build on - on Vike, Astro, React Router or Next.js,
-  or in Vue (`--ui vue`) on Vike + Vue, Vue Router or Astro + Vue.
+  or in Vue (`--ui vue`) on Vike + Vue, Vue Router, Astro + Vue or Nuxt.
 - **`init`** sets Gild UI up in a React app you already have - in a Next.js app of the App Router,
   with `@gild-ui/next` in its root layout, in a Vike app or a React Router app in framework mode,
   with the styles in the server HTML - or `@gild-ui/react-hybrid` in an app of React Native that
   runs on the web too; and `@gild-ui/vue` in a Vue app: one of vike-vue, one rendered in the
-  browser, or an Astro app of Vue parts.
+  browser, an Astro app of Vue parts, or a Nuxt app, with `@gild-ui/nuxt` in its config.
 - **`add`** adds a library to an app already on Gild UI - TanStack Query, SWR, msw, zustand, Jotai,
   Redux Toolkit or React Hook Form + Zod; in Vue, TanStack Query, msw, Pinia or VeeValidate - wired
   the way `create` wires it, its provider inside your `Providers` (in Vue, its plugin in

@@ -572,6 +572,70 @@ export const oneThemeSyntax = (packagesDir: string): LayerCheck => ({
     ),
 })
 
+/** The modules only a server may load: Node's async context, and the engine's render with the cookies of a request, which uses it. */
+const SERVER_MODULES = /^(?:node:)?async_hooks$|^@umber-style\/server\/request$/
+
+/** A test file: it runs in Node, and is in no build. */
+const TEST_FILE = /\.(?:test|spec)\.[cm]?[jt]sx?$/
+
+/** A path as a relative import names it: without its extension (a declaration's too), and a folder's `index` by the folder. */
+const stemOf = (path: string): string => path.replace(/(?:[\\/]index)?(?:\.d)?\.[cm]?[jt]sx?$/, '')
+
+/** Whether a target of the published `exports` closes its entry to a browser build (`browser: null`). */
+const closedToBrowser = (target: ImportTarget): boolean =>
+  target !== null &&
+  typeof target === 'object' &&
+  !Array.isArray(target) &&
+  'browser' in target &&
+  target.browser === null
+
+/**
+ * A module that only a server may load (`SERVER_MODULES`) is named by no file of a package but the module
+ * of an entry its published `exports` close to a browser build (`browser: null`, as `@gild-ui/react/server`
+ * and `@gild-ui/vue/server`), in the sources and in `dist`, and no other file imports such an entry's
+ * module. So no entry that a browser bundle loads reaches `node:async_hooks`. Tests are left out.
+ */
+export const serverOnly = (packagesDir: string): LayerCheck => ({
+  name: 'server-only',
+  problems: readdirSync(packagesDir, { withFileTypes: true })
+    .filter(
+      (entry) => entry.isDirectory() && existsSync(join(packagesDir, entry.name, 'package.json'))
+    )
+    .flatMap(({ name }) => {
+      const dir = join(packagesDir, name)
+      const { exports = {}, publishConfig } = JSON.parse(
+        readFileSync(join(dir, 'package.json'), 'utf8')
+      ) as {
+        exports?: Record<string, ImportTarget>
+        publishConfig?: { exports?: Record<string, ImportTarget> }
+      }
+      const published = publishConfig?.exports ?? {}
+      const serverFiles = new Set(
+        Object.keys(published)
+          .filter((subpath) => closedToBrowser(published[subpath]))
+          .flatMap((subpath) => [
+            ...targetPaths(exports[subpath] ?? null),
+            ...targetPaths(published[subpath]),
+          ])
+          .map((path) => stemOf(resolve(dir, path)))
+      )
+      return [...codeFiles(join(dir, 'src')), ...codeFiles(join(dir, 'dist'))]
+        .filter((file) => !TEST_FILE.test(file) && !serverFiles.has(stemOf(resolve(file))))
+        .flatMap((file) => {
+          const path = inside(packagesDir, file)
+          return importsOf(file).flatMap(({ specifier, target }) => {
+            if (SERVER_MODULES.test(specifier))
+              return [
+                `${path} imports ${specifier}, which only a server may load: import it in an entry closed to the browser`,
+              ]
+            return target !== undefined && serverFiles.has(stemOf(target))
+              ? [`${path} imports ${specifier}, an entry closed to the browser`]
+              : []
+          })
+        })
+    }),
+})
+
 /** Every guard of the layers, over the packages in `packagesDir`. */
 export const checkLayers = (packagesDir: string): LayerCheck[] => [
   sharedIsNeutral(packagesDir),
@@ -583,4 +647,5 @@ export const checkLayers = (packagesDir: string): LayerCheck[] => [
   hybridBuilds(packagesDir),
   phoneBuilds(packagesDir),
   oneThemeSyntax(packagesDir),
+  serverOnly(packagesDir),
 ]

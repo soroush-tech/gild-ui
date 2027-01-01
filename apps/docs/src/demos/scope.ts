@@ -13,9 +13,11 @@ import { requireMatches } from './requireMatches'
 
 // Every Gild UI component's exports, flattened into one namespace. Live-edited
 // code cannot import at runtime, so react-live resolves identifiers from this scope.
+// The server-only entry is left out: it loads `node:async_hooks` (`withThemeCookies`), which a
+// browser bundle must never load, and its import would fail the whole scope.
 const componentModules = requireMatches(
   'packages/react/src/*/index.ts',
-  import.meta.glob('packages/react/src/*/index.ts', {
+  import.meta.glob(['packages/react/src/*/index.ts', '!packages/react/src/server/index.ts'], {
     eager: true,
   }) as Record<string, Record<string, unknown>>
 )

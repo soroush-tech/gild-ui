@@ -15,6 +15,7 @@ import {
   isFrameworkApp,
   isHybridApp,
   isNextApp,
+  isNuxtApp,
   isReactRouterApp,
   isVikeApp,
   getDependency,
@@ -252,6 +253,16 @@ describe('isNextApp', () => {
     expect(findFramework({ dependencies: { next: '16.5.3' } })).toEqual(['next', 'Next.js'])
     expect(isNextApp({ dependencies: { vike: '0.4.270' } })).toBe(false)
     expect(isNextApp({})).toBe(false)
+  })
+})
+
+describe('isNuxtApp', () => {
+  it("takes an app with nuxt, whose entries are Nuxt's, not a framework of React init sets up", () => {
+    const nuxt = { dependencies: { nuxt: '^4.7.1', vue: '^3.5.0' } }
+    expect(isNuxtApp(nuxt)).toBe(true)
+    expect(findFramework(nuxt)).toEqual(['nuxt', 'Nuxt'])
+    expect(findUnsupportedFramework(nuxt)).toBe('Nuxt')
+    expect(isNuxtApp({ dependencies: { vue: '^3.5.0' } })).toBe(false)
   })
 })
 

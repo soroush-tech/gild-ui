@@ -296,6 +296,65 @@ describe('the fixture app of Astro with Vue', () => {
   })
 })
 
+describe('the fixture app of Nuxt', () => {
+  // init runs on a copy of fixtures/nuxt-app, the minimal template of `npm create nuxt` (less its
+  // picture); the smoke test (--init --framework nuxt) builds it and checks its server HTML.
+  it('writes the Vue theme files and the Nuxt plugin, edits the config and app.vue, and a second run changes nothing', async () => {
+    const root = copyFixture('nuxt-app')
+    const { io, getOutput } = createTestIo(root)
+    expect(await runInit(OPTIONS, io, DESIGN_SYSTEM)).toBe(0)
+    const read = (path: string) => readFileSync(join(root, path), 'utf8')
+    expect(read('nuxt.config.ts')).toBe(`// https://nuxt.com/docs/api/configuration/nuxt-config
+export default defineNuxtConfig({
+  modules: ['@gild-ui/nuxt'],
+  gild: {
+    setup: '~/theme/setup.ts',
+    themeScript: { names: ['light', 'dark'], defaultTheme: 'light' },
+  },
+  compatibilityDate: '2025-07-15',
+  devtools: { enabled: true }
+})
+`)
+    expect(read('app/app.vue')).toBe(`<script setup lang="ts">
+import Providers from './theme/Providers.vue'
+</script>
+
+<template>
+  <Providers>
+    <div>
+      <NuxtRouteAnnouncer />
+      <NuxtWelcome />
+    </div>
+  </Providers>
+</template>
+`)
+    expect(read('app/theme/setup.ts')).toContain(
+      'configure({ serverTheme: themes.light, plugins: [themeCookie()] })'
+    )
+    expect(read('app/plugins/gild.ts')).toContain(
+      "import { installPlugins } from '../theme/plugins'"
+    )
+    expect(listAppFiles(root).filter((path) => path.startsWith('app/'))).toEqual([
+      'app/app.vue',
+      'app/plugins/gild.ts',
+      'app/theme/Providers.vue',
+      'app/theme/plugins.ts',
+      'app/theme/setup.ts',
+      'app/theme/themes.ts',
+    ])
+    expect(getOutput()).not.toContain('Still left to you')
+
+    const path = join(root, 'package.json')
+    const packageJson = JSON.parse(readFileSync(path, 'utf8'))
+    packageJson.dependencies['@gild-ui/vue'] = '^0.5.0'
+    packageJson.dependencies['@gild-ui/nuxt'] = '^0.5.0'
+    writeFileSync(path, JSON.stringify(packageJson))
+    const again = createTestIo(root)
+    expect(await runInit(OPTIONS, again.io, DESIGN_SYSTEM)).toBe(0)
+    expect(again.getOutput()).toBe('Gild UI is already set up here: init has nothing to change.\n')
+  })
+})
+
 describe('the fixture app of Vike with its own renderer', () => {
   it('writes the theme and +onCreateGlobalContext, and prints the lines of the render hooks it leaves', async () => {
     const root = copyFixture('vike-app')

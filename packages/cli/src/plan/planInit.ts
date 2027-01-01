@@ -3,6 +3,7 @@ import {
   CORE_PACKAGE,
   HYBRID_PACKAGE,
   NEXT_PACKAGE,
+  NUXT_PACKAGE,
   VUE_PACKAGE,
 } from '../designSystemPackage'
 import { posix } from 'node:path'
@@ -10,6 +11,7 @@ import type { PackageJson } from '../detect/detect'
 import {
   createHybridProvidersSource,
   createHybridSetupSource,
+  createNuxtPluginSource,
   createProvidersSource,
   createSetupSource,
   createThemesSource,
@@ -17,7 +19,9 @@ import {
   createVueProvidersSource,
   isSetUpByInit,
   isSetupRunOnImport,
+  NUXT_SETUP_PLUGINS,
   type Scheme,
+  type SetupPlugin,
 } from '../templates/templates'
 import { readExtensionStyle, toImportSpecifier, type ExtensionStyle } from './importPath'
 import { createThemeScript, editNextLayout, REGISTRY_IMPORT, SCRIPT_IMPORT } from './nextLayout'
@@ -30,6 +34,7 @@ import {
   wireSetup,
 } from './setupWiring'
 import { planAstroVue } from './astroVueWiring'
+import { findNuxtBase, planNuxtApp } from './nuxtWiring'
 import { planVikeVueRenderer } from './vikeVueWiring'
 import { planVueSpaEntry } from './vueSpaWiring'
 import { planVikeRenderer } from './vikeWiring'
@@ -93,6 +98,8 @@ export interface InitFacts {
   vueSpa?: FrameworkFacts
   /** For an Astro app whose parts are Vue components (@astrojs/vue). */
   astroVue?: FrameworkFacts
+  /** For a Nuxt app, which init sets up with `@gild-ui/vue` and Gild UI's Nuxt module. */
+  nuxt?: NuxtFacts
 }
 
 /** What init reads of an app that starts in its framework's entries. */
@@ -113,6 +120,12 @@ export interface VikeFacts extends FrameworkFacts {
   hasVikeVue?: boolean
 }
 
+/** What init reads of a Nuxt app. */
+export interface NuxtFacts extends FrameworkFacts {
+  /** Whether it has `@gild-ui/nuxt`, Gild UI's Nuxt module. */
+  hasModule: boolean
+}
+
 /** What init reads of an app of Next.js. */
 export interface NextFacts {
   packageJson: PackageJson
@@ -126,6 +139,7 @@ const SETUP_DOCS = 'https://gild-ui.soroush.design/react/installation/'
 const VUE_DOCS = 'https://gild-ui.soroush.design/vue/'
 const HYBRID_DOCS = 'https://gild-ui.soroush.design/react-hybrid/'
 const NEXT_DOCS = 'https://gild-ui.soroush.design/react/next/'
+const NUXT_DOCS = 'https://gild-ui.soroush.design/vue/nuxt/'
 
 /** The command that adds Gild UI with the app's own package manager, running no scripts. */
 export function createInstallCommand(
@@ -172,6 +186,7 @@ export function planInit(facts: InitFacts): Plan {
   if (facts.next) return planNextInit(facts, facts.next)
   if (facts.vike) return planVikeInit(facts, facts.vike)
   if (facts.reactRouter) return planReactRouterInit(facts, facts.reactRouter)
+  if (facts.nuxt) return planNuxtInit(facts, facts.nuxt)
   if (facts.vueSpa) return planVueSpaInit(facts, facts.vueSpa)
   if (facts.astroVue) return planAstroVueInit(facts, facts.astroVue)
   const plan: Plan = { creates: [], edits: [], skips: [], manual: [], install: undefined }
@@ -432,7 +447,8 @@ function planVikeInit(facts: InitFacts, vike: VikeFacts): Plan {
 function planVueThemeFiles(
   plan: Plan,
   facts: InitFacts,
-  themeDir: string
+  themeDir: string,
+  setupPlugins: readonly SetupPlugin[] = []
 ): { paths: ThemePaths & { pluginsPath: string }; hasProviders: boolean } {
   const extension = facts.isTypeScript ? 'ts' : 'js'
   const paths: ThemePaths & { pluginsPath: string } = {
@@ -451,6 +467,7 @@ function planVueThemeFiles(
         themesImport,
         theme: `themes.${facts.scheme}`,
         appPackage: VUE_PACKAGE,
+        plugins: setupPlugins,
       }),
   }
   const hasProviders = planThemeFiles(plan, facts, paths, templates)
@@ -557,6 +574,54 @@ function planAstroVueInit(facts: InitFacts, astro: FrameworkFacts): Plan {
     plan.install = createInstallCommand(facts.packageManager, facts.version, VUE_PACKAGE)
   }
   return plan
+}
+
+/**
+ * Sets up a Nuxt app: the Vue theme files in `app/theme` (`theme` in an app with no `app` folder), the
+ * setup giving the engine the theme cookies, the Nuxt plugin that installs the app's Vue plugins,
+ * Gild UI's module in the config (which runs the setup and puts each page's styles in its head) and
+ * the providers in `app.vue`; and the Vue package, the core and the module.
+ */
+function planNuxtInit(facts: InitFacts, nuxt: NuxtFacts): Plan {
+  const plan: Plan = { creates: [], edits: [], skips: [], manual: [], install: undefined }
+  const base = findNuxtBase(nuxt.files)
+  const { paths, hasProviders } = planVueThemeFiles(plan, facts, `${base}theme`, NUXT_SETUP_PLUGINS)
+  if (hasProviders && hasOwnPlugins(plan, facts, paths.pluginsPath)) {
+    planNuxtPlugin(plan, facts, `${base}plugins/gild.${facts.isTypeScript ? 'ts' : 'js'}`, paths)
+    const setupPath = hasOwnSetup(plan, facts, paths.setupPath) ? paths.setupPath : undefined
+    const wiring = planNuxtApp({ ...facts, files: nuxt.files }, base, setupPath)
+    plan.edits.push(...wiring.edits)
+    plan.manual.push(...wiring.manual)
+  } else {
+    plan.manual.push(`Set up the theme by hand: ${NUXT_DOCS}`)
+  }
+  const packages = [
+    ...(facts.hasDesignSystem ? [] : [VUE_PACKAGE, CORE_PACKAGE]),
+    ...(nuxt.hasModule ? [] : [NUXT_PACKAGE]),
+  ]
+  if (packages.length > 0) {
+    plan.install = createAddCommand(facts.packageManager, facts.version, packages)
+  }
+  return plan
+}
+
+/** Plans the Nuxt plugin at `path` that installs the plugins module on each Vue app, never over the app's. */
+function planNuxtPlugin(
+  plan: Plan,
+  facts: InitFacts,
+  path: string,
+  { pluginsPath }: { pluginsPath: string }
+): void {
+  const ownership = getOwnership(facts, path)
+  if (ownership === 'missing') {
+    const specifier = toImportSpecifier(path, pluginsPath, '')
+    plan.creates.push({ path, content: createNuxtPluginSource(specifier) })
+  } else if (ownership === 'theirs') {
+    plan.skips.push({ path, reason: 'exists, and init did not write it' })
+    plan.manual.push(
+      `Install the app's Vue plugins on each Vue app Nuxt creates, in a plugin of app/plugins: installPlugins(nuxtApp.vueApp), with import { installPlugins } from '${toImportSpecifier(path, pluginsPath, '')}'.`
+    )
+  }
 }
 
 /**

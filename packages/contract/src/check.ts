@@ -25,6 +25,7 @@ export const LISTED = [
   'vue',
   'vue-markdown',
   'next',
+  'nuxt',
   'vite-react',
   'vite-vue',
 ]

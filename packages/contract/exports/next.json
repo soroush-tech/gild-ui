@@ -9,6 +9,10 @@
       "values": ["withGild"],
       "types": []
     },
+    "./cookie": {
+      "values": ["readThemeChoices", "themeCookie"],
+      "types": []
+    },
     "./runtime": {
       "values": ["compiled"],
       "types": []

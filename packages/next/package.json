@@ -31,6 +31,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./config": "./src/config.ts",
+    "./cookie": "./src/cookie.ts",
     "./runtime": "./src/runtime.ts"
   },
   "types": "./src/index.ts",
@@ -57,6 +58,16 @@
           "default": "./dist/config.cjs"
         }
       },
+      "./cookie": {
+        "import": {
+          "types": "./dist/cookie.d.mts",
+          "default": "./dist/cookie.mjs"
+        },
+        "require": {
+          "types": "./dist/cookie.d.cts",
+          "default": "./dist/cookie.cjs"
+        }
+      },
       "./runtime": {
         "import": {
           "types": "./dist/runtime.d.mts",
@@ -81,8 +92,8 @@
     "prepublishOnly": "pnpm build"
   },
   "dependencies": {
-    "@umber-style/next": "0.26.0",
-    "@umber-style/turbopack-next": "0.26.0"
+    "@umber-style/next": "0.28.0",
+    "@umber-style/turbopack-next": "0.28.0"
   },
   "peerDependencies": {
     "@gild-ui/react": "workspace:^",

@@ -331,6 +331,30 @@ describe('add on a client-rendered Vite app', () => {
   })
 })
 
+describe('add on a Nuxt app init set up', () => {
+  it('pinia: installs Pinia in the plugins module of app/theme, which the Nuxt plugin installs', async () => {
+    const root = await createInitApp('nuxt-app', '@gild-ui/vue')
+    const { code, output } = await add(root, { name: 'pinia' })
+    expect(code).toBe(0)
+    expect(read(root, 'app/state/counter.ts')).toContain("defineStore('counter'")
+    expect(read(root, 'app/theme/plugins.ts')).toContain('  app.use(createPinia())\n  return app')
+    expect(output).toContain('from app/state/counter.ts')
+  })
+
+  it("msw: takes Nuxt's Vite, writes the plugin that starts the mock API, and leaves its worker to you", async () => {
+    const root = await createInitApp('nuxt-app', '@gild-ui/vue')
+    const { code, output } = await add(root, { name: 'msw' })
+    expect(code).toBe(2)
+    expect(read(root, 'app/plugins/msw.client.ts')).toContain(
+      "import { startMocks } from '../mocks/start'"
+    )
+    expect(read(root, 'app/mocks/start.ts')).toContain('VITE_MSW')
+    expect(output).toContain("Copy the mock API's worker into public/, which Nuxt serves")
+    expect(output).not.toContain('Start the mock API before the app renders')
+    expect(output).not.toContain('msw/vite')
+  })
+})
+
 describe('add on a Vue app init set up', () => {
   /** A copy of fixtures/vike-vue-app that init has set up, with the Vue package listed. */
   async function createVueApp(): Promise<string> {

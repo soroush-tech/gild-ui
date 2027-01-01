@@ -20,7 +20,7 @@ markers are applied is not written, so a whole file can sit inside one `@if`.
 
 `add/ts/<library>/` holds what `add <name>` writes into an app that exists: no layers, one folder per
 library. A file under its `src/` goes in the app's code folder (the one that holds init's `theme/`),
-any other, as `_env`, in the app's root. Its markers read `ts` or `js`, `react` or `vue` (the app's UI), `next` (an app of Next.js)
+any other, as `_env`, in the app's root. Its markers read `ts` or `js`, `react` or `vue` (the app's UI), `next` (an app of Next.js), `nuxt` (a Nuxt app)
 and `vitest` (an app that tests with Vitest), and `__CODE__` is the code folder (`src/`, or none).
 
 ## Markers

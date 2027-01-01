@@ -42,8 +42,9 @@ theme in its root layout and its instrumentation; in a Vike app, in its renderer
 app in framework mode, in its root route; or in an app of React Native that runs on the web
 too (react-dom), @gild-ui/react-hybrid. In a Vue app, @gild-ui/vue: in a Vike app of vike-vue
 (+headHtmlEnd, +onCreateApp, +Layout.vue), an app rendered in the browser (its createApp entry
-and root component), or an Astro app with @astrojs/vue (its config and a middleware). It shows
-every change first, and writes nothing until you say yes.
+and root component), an Astro app with @astrojs/vue (its config and a middleware), or a Nuxt
+app, with @gild-ui/nuxt (its config, app.vue and a plugin). It shows every change first, and
+writes nothing until you say yes.
 
 Options:
   -y, --yes               apply without asking
@@ -130,7 +131,7 @@ Options:
       --layout <name>     workspace (the default): the app in apps/web, with room for more
                           apps and services; or standalone: the app alone
       --render <name>     how pages render: isomorphic (the default), ssr, ssg, or spa, which
-                          React Router writes
+                          React Router and Vue Router write; Nuxt renders on a server (ssr)
       --with <names>      the libraries to add, by comma: ${LIBRARY_NAMES.join(', ')}; each of
                           its UI (pinia and vee-validate are Vue's; tanstack-query and msw, both);
                           not on an ssg or Next.js app, which take none yet

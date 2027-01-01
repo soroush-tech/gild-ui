@@ -10,7 +10,8 @@
     "fixtures/react-router-app",
     "fixtures/vike-vue-app",
     "fixtures/vue-app",
-    "fixtures/astro-vue-app"
+    "fixtures/astro-vue-app",
+    "fixtures/nuxt-app"
   ],
   "overrides": [
     {

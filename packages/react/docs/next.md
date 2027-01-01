@@ -72,6 +72,57 @@ The registry is a client component, and the layout, a server component, renders 
 
 The `./nonce` module and the `proxy.ts` that sets the policy are in the setup guide of the package (`docs/consumer/setup.md`): the nonce source is `setNonceSource` from [`@gild-ui/react/engine`](./engine.md).
 
+## Theme cookies
+
+The server cannot read `localStorage`, so it renders the default theme, and `ThemeScript` shows the stored one before the first paint. A cookie tells the server the choice: `@gild-ui/next/cookie` has `themeCookie()`, the plugin of `configure` that keeps each choice of a switch in a cookie too, and `readThemeChoices()`, which the root layout awaits once to read the cookies of the request. `themeAttributes` of `@gild-ui/react/ThemeScript` puts the choice on `<html>`.
+
+```ts
+// src/theme/setup.ts
+import { configure } from '@gild-ui/react/engine'
+import { themeCookie } from '@gild-ui/next/cookie'
+import { themes } from './themes'
+
+export function setup(): void {
+  configure({ serverTheme: themes.light, plugins: [themeCookie()] })
+}
+
+setup()
+```
+
+```tsx
+// src/app/layout.tsx
+import '../theme/setup'
+import { StyleRegistry } from '@gild-ui/next'
+import { readThemeChoices } from '@gild-ui/next/cookie'
+import { themeAttributes, ThemeScript } from '@gild-ui/react/ThemeScript'
+import { Providers } from '../theme/Providers'
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // `themeAttributes`, `ThemeScript` and `StyleRegistry` read what this call has read.
+  await readThemeChoices()
+  const options = { names: ['light', 'dark'], defaultTheme: 'light' }
+  return (
+    <html lang="en" {...themeAttributes(options)} suppressHydrationWarning>
+      <head>
+        <ThemeScript {...options} />
+      </head>
+      <body>
+        <StyleRegistry>
+          <Providers>{children}</Providers>
+        </StyleRegistry>
+      </body>
+    </html>
+  )
+}
+```
+
+`StyleRegistry` gives the choices to every provider, on the server and in the hydration: `<ThemeProvider themes={themes} defaultTheme="light">` takes nothing for them, and `useSwitchTheme` gives the chosen name from the first render.
+
+- A layout that reads a cookie is rendered for each request, and so is every route under it. With `cacheComponents` it also says `export const instant = false`.
+- The `StyleRegistry` that gives the choices is in that layout or below it: one in a layout above renders before the call and gets nothing.
+- `themeAttributes` gives `<html>` the chosen theme (else the default) and `data-umber-choices`, the choices the browser hydrates with. Like `ThemeScript`, it has the choices in a server component after the call; in a client component, or before it, it has none: the default, and a script that shows the stored choice as without cookies. Keep `suppressHydrationWarning` on `<html>`, also where `themeAttributes` gives no attribute: the script may change it before React reads the page.
+- `readThemeChoices()` anywhere but a server component throws, and says so.
+
 ## Global styles
 
 A `Global` of a client component always wins over a `Global` of a server component, whatever their selectors. The providers that `init` and `create` write are a client component whose `Global` draws the library's base styles (`globalStyles`), so a margin or a font that the app sets in a `Global` of a server component (a layout, a page) loses to that reset: with `h1: { marginBottom: 24 }` there, a heading keeps the reset's margin. Put the app's own `Global` in a client component, after the one of the providers, and it wins.

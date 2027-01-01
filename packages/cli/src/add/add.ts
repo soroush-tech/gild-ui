@@ -17,6 +17,7 @@ import {
   detectPackageManager,
   getDependency,
   isNextApp,
+  isNuxtApp,
   isReactRouterApp,
   isWorkspaceRoot,
   listAppFiles,
@@ -124,7 +125,9 @@ function findRefusal(library: Library, { packageJson }: App): string | undefined
   if (uiConflict) return `${uiConflict} add changes nothing.`
   const recipe = RECIPES[library]
   const title = getTitle(library)
-  if (recipe.needsVite && !getDependency(packageJson, 'vite')) {
+  // Nuxt builds with Vite of its own, which the app does not list.
+  const hasVite = Boolean(getDependency(packageJson, 'vite')) || isNuxtApp(packageJson)
+  if (recipe.needsVite && !hasVite) {
     return `The mock API of ${title} is served by Vite's plugin (msw/vite) and turned on by VITE_MSW, and ${appName} does not build with Vite, so add changes nothing.`
   }
   if (recipe.needsReactPackage && !getDependency(packageJson, APP_PACKAGE)) {
@@ -178,6 +181,7 @@ function collectFacts(library: Library, { root, packageJson }: App): AddFacts {
     packageJson,
     packageManager: detectPackageManager(root, packageJson),
     isNext: isNextApp(packageJson),
+    isNuxt: isNuxtApp(packageJson),
     hasVitest: Boolean(getDependency(packageJson, 'vitest')),
     hasMswPlugin: files.some(
       (path) =>

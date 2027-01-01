@@ -18,6 +18,7 @@
         "px",
         "rem",
         "styled",
+        "themeAttributes",
         "themeClass",
         "themeScript",
         "useDefaultProps",
@@ -36,6 +37,7 @@
         "StyleOverride",
         "StyleTheme",
         "SwitchTheme",
+        "ThemeChoices",
         "ThemeComponents",
         "ThemeProviderProps",
         "ThemeScriptOptions",
@@ -946,8 +948,8 @@
       "types": ["ThemeProviderProps", "ThemeSetProviderProps"]
     },
     "./ThemeScript": {
-      "values": ["ThemeScript", "themeScript"],
-      "types": ["ThemeScriptOptions", "ThemeScriptProps"]
+      "values": ["ThemeScript", "themeAttributes", "themeScript"],
+      "types": ["ThemeChoices", "ThemeScriptOptions", "ThemeScriptProps"]
     },
     "./ToggleButton": {
       "values": ["ToggleButton", "ToggleButtonGroup", "ToggleButtonGroupContext"],
@@ -1048,6 +1050,14 @@
         "variable"
       ],
       "types": ["CachePlugin", "ConfigureOptions", "DirValues", "RtlOptions", "ThemeRefs"]
+    },
+    "./cookie": {
+      "values": ["themeCookie"],
+      "types": []
+    },
+    "./server": {
+      "values": ["withThemeCookies"],
+      "types": []
     },
     "./motion": {
       "values": [

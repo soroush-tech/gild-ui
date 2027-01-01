@@ -44,10 +44,11 @@ export const hookImportLine = (hook: string): ImportLine => importLine(HOOKS_PAC
  */
 export const entryImportLines: Record<string, ImportLine> = {
   catalog: importLine(REACT_PACKAGE, ['catalog'], 'catalog'),
+  cookie: importLine(REACT_PACKAGE, ['themeCookie'], 'cookie'),
   engine: importLine(REACT_PACKAGE, ['globalStyles'], 'engine'),
   motion: importLine(REACT_PACKAGE, ['animation', 'keyframes', 'transition'], 'motion'),
   next: importLine(NEXT_PACKAGE, ['StyleRegistry']),
-  server: importLine(REACT_PACKAGE, ['styleServer'], 'server'),
+  server: importLine(REACT_PACKAGE, ['styleServer', 'withThemeCookies'], 'server'),
   testing: importLine(REACT_PACKAGE, ['installPopover'], 'testing'),
   style: importLine(REACT_PACKAGE, ['styled', 'css']),
   theme: importLine(

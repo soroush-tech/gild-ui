@@ -50,6 +50,7 @@ frozen from the first publish of the site, so no route is renamed after it.
 | `@gild-ui/react-hybrid/Button`, `@gild-ui/react-hybrid/useTheme`    | `/react-hybrid/Button/`                 | the component's or the entry point's README       |
 | `@gild-ui/vue/Accordion` and its `AccordionSummary`                 | `/vue/Accordion/AccordionSummary/`      | the member's README                               |
 | `@gild-ui/vue-markdown/Preview`                                     | `/vue/markdown/Preview/`                | the component's README                            |
+| the Nuxt module, `@gild-ui/nuxt`                                    | `/vue/nuxt/`                            | its README (`platformGuides` of `platforms.ts`)   |
 | a package of no platform: `@gild-ui/cli`                            | `/cli/`                                 | its README and release notes                      |
 | the MCP server, `@gild-ui/mcp`                                      | `/mcp/`                                 | its README and release notes                      |
 
@@ -80,7 +81,9 @@ frozen from the first publish of the site, so no route is renamed after it.
   `routes.e2e.ts` (exact names, the sitemap, no broken link, no link to a path of the former site).
 - **Adding a thing**: a new component is registered in `registry.ts` and has its README and MDX page; a
   new entry point that is not a component needs a page - add it to `entryGuides` with the file of the
-  library's `docs/` that is its page; a library mounted under the platform is either a section with a
+  library's `docs/` that is its page; a package of another platform that one page covers (the Nuxt
+  module, `/vue/nuxt/`) is in `platformGuides` of `platforms.ts`, with the file that is its page, and
+  has a route folder of its own (`src/pages/vue/nuxt/`); a library mounted under the platform is either a section with a
   route of `react/<name>` in `sectionRoutes.ts` (`markdown`), or, for the hooks, a list in
   `reactHooks` of `registry.ts`: `/react/hooks/` is the hooks README and `/react/hooks/<useName>/`
   its `## <useName>` section (`hookSection`). A hook is an entry point of the library, a section of its

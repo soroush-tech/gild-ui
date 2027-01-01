@@ -23,6 +23,7 @@ coverage:
           - lab
           - mcp
           - next
+          - nuxt
           - react
           - react-core
           - react-hybrid
@@ -75,6 +76,9 @@ flag_management:
     - name: next
       paths:
         - packages/next/
+    - name: nuxt
+      paths:
+        - packages/nuxt/
     - name: react
       paths:
         - packages/react/
@@ -165,6 +169,10 @@ component_management:
       name: next
       paths:
         - packages/next/**
+    - component_id: nuxt
+      name: nuxt
+      paths:
+        - packages/nuxt/**
     - component_id: react
       name: react
       paths:

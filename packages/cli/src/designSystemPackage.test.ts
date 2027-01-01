@@ -9,6 +9,8 @@ import {
   HYBRID_REACT_RANGE,
   NEXT_PACKAGE,
   NEXT_RANGE,
+  NUXT_PACKAGE,
+  NUXT_RANGE,
   VUE_PACKAGE,
   VUE_RANGE,
 } from './designSystemPackage'
@@ -45,5 +47,11 @@ describe('the package init and create name', () => {
     expect(read('vue').name).toBe(VUE_PACKAGE)
     expect(read('vue').version).toBe(APP_PACKAGE_VERSION)
     expect(VUE_RANGE).toBe(read('vue').peerDependencies.vue)
+  })
+
+  it("names the Nuxt module, whose version is the React package's, with its Nuxt range", () => {
+    expect(read('nuxt').name).toBe(NUXT_PACKAGE)
+    expect(read('nuxt').version).toBe(APP_PACKAGE_VERSION)
+    expect(NUXT_RANGE).toBe(read('nuxt').peerDependencies.nuxt)
   })
 })

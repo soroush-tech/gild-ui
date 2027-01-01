@@ -5,6 +5,8 @@ import {
   HYBRID_REACT_RANGE,
   NEXT_PACKAGE,
   NEXT_RANGE,
+  NUXT_PACKAGE,
+  NUXT_RANGE,
   VUE_PACKAGE,
   VUE_RANGE,
 } from './designSystemPackage'
@@ -26,6 +28,7 @@ import {
   isHybridApp,
   isNextApp,
   isVikeApp,
+  isNuxtApp,
   isVueApp,
   isWorkspaceRoot,
   listAppFiles,
@@ -120,18 +123,24 @@ const VUE_DOCS = 'https://gild-ui.soroush.design/vue/'
 
 /**
  * Why init refuses a Vue app, or `undefined` when it can set it up: one rendered in the browser (no
- * framework), or an app of Vike that renders with vike-vue, on a Vue the Vue package supports.
+ * framework), an app of Vike that renders with vike-vue, an Astro app with @astrojs/vue or a Nuxt app
+ * on a Nuxt the module supports, on a Vue the Vue package supports.
  */
 function findVueRefusal(root: string, packageJson: PackageJson): string | undefined {
   const framework = findFramework(packageJson)?.[1]
   const isVikeVue = isVikeApp(packageJson) && Boolean(getDependency(packageJson, 'vike-vue'))
   const isAstroVue = framework === 'Astro' && Boolean(getDependency(packageJson, '@astrojs/vue'))
-  if (framework && !isVikeVue && !isAstroVue) {
-    return `This looks like a Vue app of ${framework}. init sets up Vue apps rendered in the browser, Vue apps of Vike that render with vike-vue, and Astro apps with @astrojs/vue, so it changes nothing here. To set it up by hand, see ${VUE_DOCS}`
+  const isNuxt = isNuxtApp(packageJson)
+  if (framework && !isVikeVue && !isAstroVue && !isNuxt) {
+    return `This looks like a Vue app of ${framework}. init sets up Vue apps rendered in the browser, Vue apps of Vike that render with vike-vue, Astro apps with @astrojs/vue and Nuxt apps, so it changes nothing here. To set it up by hand, see ${VUE_DOCS}`
   }
   const version = findPackageVersion(root, packageJson, 'vue')
   if (version && !satisfiesRange(version, VUE_RANGE)) {
     return `This app has Vue ${version}, and ${VUE_PACKAGE} needs Vue ${VUE_RANGE}. init changes nothing, and never upgrades Vue.`
+  }
+  const nuxtVersion = isNuxt && findPackageVersion(root, packageJson, 'nuxt')
+  if (nuxtVersion && !satisfiesRange(nuxtVersion, NUXT_RANGE)) {
+    return `This app has Nuxt ${nuxtVersion}, and ${NUXT_PACKAGE} needs Nuxt ${NUXT_RANGE}. init changes nothing, and never upgrades Nuxt.`
   }
   return findFrameworkVersionRefusal(root, packageJson)
 }
@@ -277,9 +286,11 @@ function collectFacts(
     }
   }
   if (isVueApp(packageJson)) {
-    // A Vue app rendered in the browser, whose entry calls createApp, or an Astro app of Vue parts.
+    // A Vue app rendered in the browser, whose entry calls createApp, an Astro app of Vue parts, or a
+    // Nuxt app.
     const files = listAppFiles(root)
     const isAstro = findFramework(packageJson)?.[0] === 'astro'
+    const hasModule = Boolean(getDependency(packageJson, NUXT_PACKAGE))
     return {
       isTypeScript: existsSync(join(root, 'tsconfig.json')),
       hasSrcFolder: existsSync(join(root, 'src')),
@@ -291,7 +302,7 @@ function collectFacts(
       version,
       scheme: scheme ?? 'light',
       readFile: (path) => readText(join(root, path)),
-      ...(isAstro ? { astroVue: { packageJson, files } } : { vueSpa: { packageJson, files } }),
+      ...findVueFramework(packageJson, files, isAstro, hasModule),
     }
   }
   if (isHybrid) {
@@ -322,6 +333,17 @@ function collectFacts(
     scheme: scheme ?? 'light',
     readFile: (path) => readText(join(root, path)),
   }
+}
+
+/** What init reads of a Vue app that starts in no framework's entries of React: Nuxt's, Astro's, or its own. */
+function findVueFramework(
+  packageJson: PackageJson,
+  files: readonly string[],
+  isAstro: boolean,
+  hasModule: boolean
+): Pick<InitFacts, 'nuxt' | 'astroVue' | 'vueSpa'> {
+  if (isNuxtApp(packageJson)) return { nuxt: { packageJson, files, hasModule } }
+  return isAstro ? { astroVue: { packageJson, files } } : { vueSpa: { packageJson, files } }
 }
 
 /** Plans, asking for the default scheme first when init creates the providers and may ask. */

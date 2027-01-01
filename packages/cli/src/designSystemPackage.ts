@@ -1,5 +1,6 @@
 import { dependencies, version } from '../../react/package.json'
 import { peerDependencies as nextPeerDependencies } from '../../next/package.json'
+import { peerDependencies as nuxtPeerDependencies } from '../../nuxt/package.json'
 import { peerDependencies as hybridPeerDependencies } from '../../react-hybrid/package.json'
 import { peerDependencies as vuePeerDependencies } from '../../vue/package.json'
 
@@ -36,6 +37,15 @@ export const NEXT_PACKAGE = '@gild-ui/next'
 
 /** The Next.js range the registry supports, read from the workspace when this package is built. */
 export const NEXT_RANGE: string = nextPeerDependencies.next
+
+/**
+ * The npm name of the Nuxt module: what `init` and `create` add to a Nuxt app, with the Vue package. It
+ * is in the lockstep family, so its version is the React package's.
+ */
+export const NUXT_PACKAGE = '@gild-ui/nuxt'
+
+/** The Nuxt range the module supports, read from the workspace when this package is built. */
+export const NUXT_RANGE: string = nuxtPeerDependencies.nuxt
 
 /**
  * The package an app takes its theme from (`createTheme`, `lightTheme`, `darkTheme`): the React

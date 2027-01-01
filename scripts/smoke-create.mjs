@@ -14,7 +14,8 @@
 // TypeScript - packages/cli/fixtures/next-app (create-next-app, the default), vike-react-app
 // (`npm create vike -- --react`, with `--framework vike`), vike-vue-app (`npm create vike -- --vue`,
 // with `--framework vike-vue`), vue-app (create-vue with TypeScript and Vue Router, with
-// `--framework vue-router`, an SPA whose shell is checked) or react-router-app (create-react-router, with `--framework
+// `--framework vue-router`, an SPA whose shell is checked), nuxt-app (the minimal template of `npm create
+// nuxt`, with `--framework nuxt`) or react-router-app (create-react-router, with `--framework
 // react-router`) - installing the packed packages, then typechecks, builds and
 // serves the app, and checks that the head of its server HTML carries Gild UI's base styles and the
 // theme script, and, but in Next.js, the styles of a Button the script adds to its home page. A second
@@ -26,15 +27,16 @@
 // does; with `--init`, the server HTML of the home page must carry the element its module styled.
 //
 //   node scripts/smoke-create.mjs [--lang ts|js] [--pm npm|pnpm]
-//     [--framework vike|astro|react-router|next|vike-vue|vue-router|astro-vue]
+//     [--framework vike|astro|react-router|next|vike-vue|vue-router|astro-vue|nuxt]
 //     [--layout standalone|workspace]
 //     [--render isomorphic|spa|ssg] [--with <libraries>] [--sample-data] [--keep]
 //   node scripts/smoke-create.mjs --init
-//     [--framework next|vike|react-router|vike-vue|vue-router|astro-vue]
+//     [--framework next|vike|react-router|vike-vue|vue-router|astro-vue|nuxt]
 //     [--add <library>] [--pm npm|pnpm] [--keep]
 //
-// A Vue app (vike-vue, vue-router, astro-vue) installs Gild UI's Vue package, typechecks with vue-tsc, and carries its
-// styles in one `<style data-style>` element, which `extractPageStyles` writes.
+// A Vue app (vike-vue, vue-router, astro-vue, nuxt) installs Gild UI's Vue package, typechecks with vue-tsc, and carries its
+// styles in one `<style data-style>` element, which `extractPageStyles` writes. A Nuxt app installs Gild UI's Nuxt
+// module too, and is rendered by the server its build writes (`.output/server/index.mjs`): pass `--render ssr`.
 //
 // In a workspace, the app is apps/web, and its scripts run from the workspace's root.
 //
@@ -65,6 +67,8 @@ const VUE_PACKAGE = '@gild-ui/vue'
 const CLI_PACKAGE = '@gild-ui/cli'
 // The style registry of the Next.js App Router, which a Next.js app installs next to the React package.
 const NEXT_PACKAGE = '@gild-ui/next'
+// Gild UI's Nuxt module, which a Nuxt app installs next to the Vue package.
+const NUXT_PACKAGE = '@gild-ui/nuxt'
 const APP = 'smokeApp'
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -87,7 +91,7 @@ const isInit = values.init
 // init is tried on an app of Next.js unless --framework names another.
 const framework = values.framework ?? (isInit ? 'next' : 'vike')
 // The frameworks of a Vue app, whose package is Gild UI's Vue package.
-const VUE_FRAMEWORKS = ['vike-vue', 'vue-router', 'astro-vue']
+const VUE_FRAMEWORKS = ['vike-vue', 'vue-router', 'astro-vue', 'nuxt']
 const isVue = VUE_FRAMEWORKS.includes(framework)
 const APP_PACKAGE = isVue ? VUE_PACKAGE : REACT_PACKAGE
 const hasSampleData = values['sample-data']
@@ -101,7 +105,7 @@ if (
   (values.add !== undefined && !isInit)
 ) {
   console.error(
-    '--lang is ts or js, --pm is npm or pnpm, --framework is vike, astro, react-router, next, vike-vue, vue-router or astro-vue (with --init: next, vike, react-router, vike-vue, vue-router or astro-vue), --layout is standalone or workspace, --render is isomorphic, ssr, spa or ssg, and --add goes with --init.'
+    '--lang is ts or js, --pm is npm or pnpm, --framework is vike, astro, react-router, next, vike-vue, vue-router, astro-vue or nuxt (with --init: next, vike, react-router, vike-vue, vue-router, astro-vue or nuxt), --layout is standalone or workspace, --render is isomorphic, ssr, spa or ssg, and --add goes with --init.'
   )
   process.exit(1)
 }
@@ -111,15 +115,24 @@ const SPA_SHELL = isVue ? '<div id="app"></div>' : '<div id="root"></div>'
 const isWorkspace = layout === 'workspace'
 const isAstro = framework === 'astro' || framework === 'astro-vue'
 const isNext = framework === 'next'
+const isNuxt = framework === 'nuxt'
 // React Router's root route renders the whole document, so React puts the styles in its head, as
 // `<style data-precedence>` elements, as it does for an Astro island.
 const isReactRouterInit = isInit && framework === 'react-router'
-// An SSR app renders each page on its own server, which the build writes.
-const isServer = render === 'ssr'
-const SERVER_ENTRY = isAstro ? 'dist/server/entry.mjs' : 'dist/server/index.mjs'
+// An SSR app renders each page on its own server, which the build writes: a Nuxt app always.
+const isServer = render === 'ssr' || isNuxt
+function serverEntry() {
+  if (isNuxt) return '.output/server/index.mjs'
+  return isAstro ? 'dist/server/entry.mjs' : 'dist/server/index.mjs'
+}
+const SERVER_ENTRY = serverEntry()
 // Where the build writes the pages and their files: Vike's client build, Astro's dist - its
-// client folder, for a server - or Vite's dist, for an SPA.
-const PAGES_DIR = (isAstro && !isServer) || isSpa ? 'dist' : 'dist/client'
+// client folder, for a server - Vite's dist, for an SPA, or Nuxt's .output/public.
+function pagesDir() {
+  if (isNuxt) return '.output/public'
+  return (isAstro && !isServer) || isSpa ? 'dist' : 'dist/client'
+}
+const PAGES_DIR = pagesDir()
 // Gild UI's styles are drawn with the cache key `gild` in every starter. Vike's
 // renderer writes them as `<style data-umber>` elements, one for the base styles and one for the
 // classes. An Astro island is rendered by React alone, which writes one
@@ -205,6 +218,7 @@ function collectShipped(packages) {
   }
   visit(APP_PACKAGE)
   if (isNext) visit(NEXT_PACKAGE)
+  if (isNuxt) visit(NUXT_PACKAGE)
   return [...names]
 }
 
@@ -292,8 +306,10 @@ async function checkSampleDataPages(appDir, fetchPage) {
       check(existsSync(join(appDir, file)), `the build prerendered ${file}`)
     }
     const item = items[index]
+    // Vue writes the markers of a slot's fragment around the text of a link that passes its slot on.
     check(
-      item.status === 200 && (isSpa || item.html.includes('>All items</a>')),
+      item.status === 200 &&
+        (isSpa || /><!--\[-->All items<!--\]--><\/a>|>All items<\/a>/.test(item.html)),
       `/items/${id} answers with its page`
     )
   }
@@ -634,6 +650,19 @@ const INIT_APPS = {
     part: true,
     hasNoThemeScript: true,
   },
+  // Nuxt: Gild UI's module runs the setup and writes each page's styles and the theme script.
+  nuxt: {
+    fixture: 'nuxt-app',
+    written: [
+      'app/theme/setup.ts',
+      'app/theme/Providers.vue',
+      'app/theme/plugins.ts',
+      'app/plugins/gild.ts',
+    ],
+    text: 'Welcome to Nuxt!',
+    page: 'app/app.vue',
+    after: '<NuxtRouteAnnouncer />',
+  },
   // An SPA: its server HTML is the shell, so the checks are the build's and the shell's.
   'vue-router': {
     fixture: 'vue-app',
@@ -853,6 +882,16 @@ function checkInitWrote(appDir, app) {
   if (framework === 'react-router') {
     const root = readFileSync(join(appDir, 'app/root.tsx'), 'utf8')
     check(root.includes('<Providers>'), 'init put the providers in the root route')
+  }
+  if (isNuxt) {
+    const config = readFileSync(join(appDir, 'nuxt.config.ts'), 'utf8')
+    check(
+      config.includes(`modules: ['${NUXT_PACKAGE}']`),
+      "init added Gild UI's module to the config"
+    )
+    check(NUXT_PACKAGE in manifest.dependencies, `the app depends on ${NUXT_PACKAGE}`)
+    const root = readFileSync(join(appDir, 'app/app.vue'), 'utf8')
+    check(root.includes('<Providers>'), 'init put the providers in app.vue')
   }
 }
 

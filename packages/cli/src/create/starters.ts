@@ -7,6 +7,7 @@ import { vikeStarter } from './vike/vike'
 import { vikeVueStarter } from './vike-vue/vikeVue'
 import { vueRouterStarter } from './vue-router/vueRouter'
 import { astroVueStarter } from './astro-vue/astroVue'
+import { nuxtStarter } from './nuxt/nuxt'
 
 /**
  * How the app's pages are rendered: `isomorphic`, prerendered to HTML at build time and then
@@ -73,4 +74,5 @@ export const STARTERS: Readonly<Record<string, Starter>> = {
   'vike-vue': vikeVueStarter,
   'vue-router': vueRouterStarter,
   'astro-vue': astroVueStarter,
+  nuxt: nuxtStarter,
 }

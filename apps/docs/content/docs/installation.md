@@ -15,8 +15,9 @@ yes to its question, for two pages that show how data gets onto a page: a list o
 and a page for each. Pick another framework at its question, or with `--framework`: Astro, React
 Router, or Next.js (`--framework next`, the App Router with server components, and
 [`@gild-ui/next`](/react/next/)). For a Vue app on [`@gild-ui/vue`](/vue/), pick Vue at its first
-question, or add `--ui vue`: Vike + Vue (the default), Vue Router (`--framework vue-router`) or
-Astro + Vue (`--framework astro-vue`). Its options are in the [command line](/cli/) docs. For an app
+question, or add `--ui vue`: Vike + Vue (the default), Vue Router (`--framework vue-router`),
+Astro + Vue (`--framework astro-vue`) or Nuxt (`--framework nuxt`, with
+[`@gild-ui/nuxt`](/vue/nuxt/)). Its options are in the [command line](/cli/) docs. For an app
 you already have, use `init`, below.
 
 ## Set it up with one command
@@ -60,7 +61,8 @@ around what its body holds; React puts the styles in the head of the server HTML
 In a Vue app - one of vike-vue, one rendered in the browser with `createApp` (as create-vue writes
 it), or an Astro app with `@astrojs/vue` - it installs `@gild-ui/vue` instead, and writes the theme,
 `Providers.vue` and `src/theme/plugins` (the app's Vue plugins), with the styles of each page in its
-server HTML through `extractPageStyles`.
+server HTML through `extractPageStyles`. In a Nuxt app it installs `@gild-ui/nuxt` too, adds the module
+to `nuxt.config`, which puts the styles of each page in its head, and wraps `app.vue` in `<Providers>`.
 
 Every option, and what `init` checks first, are in the [command line](/cli/) docs.
 

@@ -695,7 +695,7 @@ Create:
     expect(getOutput()).toBe('create has no starter for any framework. It has: none yet.\n')
     expect(await runCreate({ ...YES, framework: 'remix' }, io)).toBe(1)
     expect(getOutput()).toContain(
-      'create has no starter for remix. It has: vike, astro, react-router, next, vike-vue, vue-router, astro-vue.'
+      'create has no starter for remix. It has: vike, astro, react-router, next, vike-vue, vue-router, astro-vue, nuxt.'
     )
   })
 })

@@ -692,7 +692,11 @@ describe('runInit in an app of Vike or React Router', () => {
       const cases: [Record<string, string>, string][] = [
         [
           { vue: '^3.5.0', vike: '0.5.1' },
-          'This looks like a Vue app of Vike. init sets up Vue apps rendered in the browser, Vue apps of Vike that render with vike-vue, and Astro apps with @astrojs/vue, so it changes nothing here. To set it up by hand, see https://gild-ui.soroush.design/vue/\n',
+          'This looks like a Vue app of Vike. init sets up Vue apps rendered in the browser, Vue apps of Vike that render with vike-vue, Astro apps with @astrojs/vue and Nuxt apps, so it changes nothing here. To set it up by hand, see https://gild-ui.soroush.design/vue/\n',
+        ],
+        [
+          { vue: '^3.5.0', nuxt: '3.17.0' },
+          'This app has Nuxt 3.17.0, and @gild-ui/nuxt needs Nuxt ^4.7.1. init changes nothing, and never upgrades Nuxt.\n',
         ],
         [
           { vue: '3.4.0', vike: '0.5.1', 'vike-vue': '0.9.18' },
@@ -725,6 +729,26 @@ describe('runInit in an app of Vike or React Router', () => {
       expect(read(root, 'src/main.ts')).toContain("installPlugins(createApp(App)).mount('#app')")
       expect(read(root, 'src/App.vue')).toContain('<Providers>')
       expect(commands.at(-1)!.args[1]).toMatch(/^@gild-ui\/vue@/)
+    })
+
+    it("sets up a Nuxt app with @gild-ui/vue and Gild UI's module, in its config and app.vue", async () => {
+      const root = vueApp(
+        { vue: '^3.5.0', nuxt: '^4.7.1' },
+        {
+          'nuxt.config.ts': 'export default defineNuxtConfig({\n})\n',
+          'app/app.vue': '<template>\n  <NuxtPage />\n</template>\n',
+        }
+      )
+      const { io, commands } = createTestIo(root)
+      expect(await runInit(YES, io, DESIGN_SYSTEM)).toBe(0)
+      expect(read(root, 'nuxt.config.ts')).toContain("modules: ['@gild-ui/nuxt'],")
+      expect(read(root, 'app/app.vue')).toContain('<Providers>')
+      expect(read(root, 'app/plugins/gild.ts').startsWith(MARKER)).toBe(true)
+      expect(commands.at(-1)!.args.slice(1, 4)).toEqual([
+        expect.stringMatching(/^@gild-ui\/vue@/),
+        expect.stringMatching(/^@gild-ui\/core@/),
+        expect.stringMatching(/^@gild-ui\/nuxt@/),
+      ])
     })
 
     it('sets up an app of vike-vue with @gild-ui/vue, asking for the scheme of the providers', async () => {

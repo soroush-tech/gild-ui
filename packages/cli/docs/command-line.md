@@ -44,7 +44,7 @@ arrow keys:
 5. The rendering: isomorphic, SSR, SSG or SPA - see below.
 6. The framework, of the ones that render as picked - see below. In React: Vike (recommended),
    Astro or Next.js; an SPA is React Router's, so it asks nothing. In Vue: Vike + Vue
-   (recommended) or Astro + Vue; an SPA is Vue Router's.
+   (recommended), Astro + Vue or Nuxt; an SPA is Vue Router's.
 7. The libraries, by job - see below: one for data fetching, one for state management (each, or
    none), then the rest, toggled with space. An SSG app and a Next.js app are offered none.
 8. The default color scheme: light or dark.
@@ -60,7 +60,7 @@ it takes the new app away. Ctrl+C at a question stops it with nothing written.
 | `-y`, `--yes`        | Create without asking: TypeScript, a workspace, isomorphic, light                                          |
 | `--dry-run`          | Show the files and exit                                                                                    |
 | `--title <text>`     | What the app's pages call it: the name when not given                                                      |
-| `--framework <name>` | `vike` (the default), `astro`, `react-router`, `next`; Vue's: `vike-vue`, `vue-router`, `astro-vue`        |
+| `--framework <name>` | `vike` (the default), `astro`, `react-router`, `next`; Vue: `vike-vue`, `vue-router`, `astro-vue`, `nuxt`  |
 | `--ui <name>`        | `react` (the default) or `vue`: with no `--framework`, the frameworks of that UI (`vike-vue` with `--yes`) |
 | `--ts`, `--js`       | TypeScript (the default) or JavaScript                                                                     |
 | `--pm <name>`        | `npm`, `pnpm`, `yarn` or `bun`: the one that ran it, if not given                                          |
@@ -117,7 +117,7 @@ testApp/
 Isomorphic, SPA and SSG build to static files that any static host serves - an SPA's, once the host
 answers every path with `index.html`; SSR needs a Node host. Vike renders isomorphic, SSR or
 SSG, Astro SSR (its default) or SSG, React Router an SPA, and Next.js isomorphic; in Vue, Vike + Vue
-renders isomorphic or SSR, Astro + Vue SSR or SSG, and Vue Router an SPA: its pages are
+renders isomorphic or SSR, Astro + Vue SSR or SSG, Nuxt SSR, and Vue Router an SPA: its pages are
 prerendered at build time, and `next start` serves them, on a Node host. Astro has no isomorphic rendering:
 its pages render on the server or at build time only, so moving between them always fetches the
 next page's HTML. For pages that render in the browser after the first, pick Vike.
@@ -137,8 +137,10 @@ A Vue app (`--ui vue`, `@gild-ui/vue`):
 - **Vue Router** (`vue-router`): a single-page app on Vite - see the Vue Router app below.
 - **Astro + Vue** (`astro-vue`): HTML pages whose parts are Vue components - see the Astro + Vue app
   below.
+- **Nuxt** (`nuxt`): Vue pages rendered on a server, with Gild UI's Nuxt module - see the Nuxt app
+  below.
 
-A `--framework` names its UI, and refuses a `--ui` of the other one. A Nuxt starter is not here yet.
+A `--framework` names its UI, and refuses a `--ui` of the other one.
 
 ### Libraries
 
@@ -336,6 +338,27 @@ the [fonts guide](https://gild-ui.soroush.design/react/installation/#fonts).
   each Vue app.
 - `npm run typecheck` runs `astro check` and vue-tsc, both on TypeScript 6.
 
+### The Nuxt app
+
+- `app/pages/` holds the pages - a home page and a second page, a file each - and `app/error.vue`
+  the page of a path with no page. Every page is rendered on a server on each request (SSR, the
+  only rendering Nuxt is offered in), then the app moves between them with no reload; `npm start`
+  runs the server the build writes (`node .output/server/index.mjs`, port 3000 by default).
+- `nuxt.config.ts` adds Gild UI's module, [`@gild-ui/nuxt`](https://gild-ui.soroush.design/vue/nuxt/),
+  with `gild: { setup, themeScript }`: it runs `app/theme/setup` on the server and in the browser
+  before anything renders, puts the styles each page uses in its head, and writes the theme script.
+  The setup gives the engine `themeCookie()` of `@gild-ui/nuxt/cookie`, so the server renders the theme
+  the visitor chose.
+- `app/app.vue` renders every page inside `app/theme/Providers.vue`, with the header and its light
+  and dark switch; `app/components/RouterLink.vue` is Gild UI's `Link` rendered as Nuxt's `NuxtLink`.
+- `app/plugins/gild` installs the plugins of `app/theme/plugins` on each Vue app Nuxt creates.
+- With sample data pages, `/items` and `/items/<id>` read `app/data/items` as they render (with
+  TanStack Query, its first data, then `app/data/api` in the browser); an unknown id is the 404 page.
+- With msw, `app/plugins/msw.client` starts the mock API in the browser, and `npm run dev` and
+  `npm run build` copy its worker into `public/` first (`msw init public --no-save`), which Nuxt
+  serves from the root of the site.
+- `npm run typecheck` runs `nuxt prepare`, then vue-tsc on TypeScript 6.
+
 ## Set up an existing app: `init`
 
 Run it in your app's folder, or in a workspace's root that holds one app:
@@ -403,6 +426,7 @@ below. Gatsby, Remix and Astro apps are refused, with a pointer to the
 | React Router, framework mode | `@react-router/dev` 7.0.0 or later          |
 | Vue                          | `@gild-ui/vue`'s peer range (`^3.5.0`)      |
 | vike-vue                     | 0.9.5 or later (`+headHtmlEnd`)             |
+| Nuxt                         | `@gild-ui/nuxt`'s range (`^4.7.1`)          |
 
 Below those it stops and changes nothing; it never upgrades a framework. A version it cannot read,
 such as a tag or `*`, is taken for a recent one.
@@ -492,12 +516,12 @@ package. `create` has no starter of React Native.
 ### A Vue app
 
 An app with `vue` in its dependencies (and no `react`) is set up with
-[`@gild-ui/vue`](https://gild-ui.soroush.design/vue/), in each of the three shapes below. In each,
-it writes `src/theme/` (`theme/` in an app with no `src`): `themes` and `setup`, as for React but of
-the Vue package; `Providers.vue`, a component with `ThemeProvider`, every theme and the page's base
-styles; and `plugins`, `installPlugins(app)`, where `add` puts a library's plugin. It installs
-`@gild-ui/vue` and `@gild-ui/core`. A Vue app of another framework (Nuxt, or Vike without vike-vue)
-is refused, with a pointer to the docs.
+[`@gild-ui/vue`](https://gild-ui.soroush.design/vue/), in each of the four shapes below. In each,
+it writes `src/theme/` (`theme/` in an app with no `src`; `app/theme/` in a Nuxt app): `themes` and
+`setup`, as for React but of the Vue package; `Providers.vue`, a component with `ThemeProvider`, every
+theme and the page's base styles; and `plugins`, `installPlugins(app)`, where `add` puts a library's
+plugin. It installs `@gild-ui/vue` and `@gild-ui/core`. A Vue app of another framework (Vike without
+vike-vue) is refused, with a pointer to the docs.
 
 **A Vike + Vue app** (`vike` and `vike-vue`, 0.9.5 or later): `setup()` in `+onCreateGlobalContext`,
 as for React, and next to the `+config` that extends `vike-vue/config`, `+headHtmlEnd` (the theme
@@ -521,6 +545,17 @@ it creates (`installPlugins(app)` below `const app = createApp(App)`, or
 named in `vue({ appEntrypoint: '/src/vueApp' })` when its `vue()` has no options; and
 `src/middleware`, which puts the styles each page uses in its head. Each Vue part of a page is an app
 of its own, which `init` cannot tell apart: it says to render each inside `<Providers>`.
+
+**A Nuxt app** (`nuxt`, in `@gild-ui/nuxt`'s range): it installs
+[`@gild-ui/nuxt`](https://gild-ui.soroush.design/vue/nuxt/) too, Gild UI's Nuxt module. The theme files
+go in `app/theme/` (`theme/` in an app with no `app` folder), the setup giving the engine
+`themeCookie()`; `app/plugins/gild` installs the plugins on each Vue app; its config takes the module,
+`modules: ['@gild-ui/nuxt']` and `gild: { setup: '~/theme/setup.ts', themeScript }`, which runs the
+setup and puts each page's styles and the theme script in its head; and `app.vue` renders what its
+template holds inside `<Providers>`. A config that is not the standard shape - one
+`export default defineNuxtConfig({` line, no `gild` key, and `modules` on one line - and an `app.vue`
+of another shape are left as they are, with the lines to add. Its fixture is the minimal app of
+`npm create nuxt`.
 
 ## Add a library: `add`
 
@@ -551,10 +586,12 @@ In a Vue app (one on `@gild-ui/vue`), `tanstack-query` adds `@tanstack/vue-query
 and `msw` the same mock API; `pinia` and `vee-validate` are Vue's, and the libraries of React
 (`swr`, `zustand`, `jotai`, `redux-toolkit`, `react-hook-form`) are refused there, as `pinia` and
 `vee-validate` are in a React app. The plugin goes above `return app` in its standard shape; any
-other, or a `theme/plugins` that is not `init`'s, gets the lines to add.
+other, or a `theme/plugins` that is not `init`'s, gets the lines to add. In a Nuxt app, which builds
+with Vite of its own, `msw` writes `plugins/msw.client`, which starts the mock API in the browser,
+and leaves you the line that copies its worker into `public/` (`npx msw init public --save`).
 
 The files go in the folder of your code - the one that holds `theme/` (`src/`, `app/` in a React
-Router app, or the app's root) - and `.env` in the app's root. The provider goes inside the
+Router or a Nuxt app, or the app's root) - and `.env` in the app's root. The provider goes inside the
 `Providers` `init` wrote, around what they pass on, so every component can read it.
 
 It is careful with your app, as `init` is:

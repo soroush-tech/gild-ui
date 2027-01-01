@@ -24,7 +24,7 @@ export interface FabMenuListStyleProps {
   layouts: FabMenuLayouts<FabMenuLiveLayout>
 }
 
-type Values = Record<string, string | number>
+type Values = Record<string, string | LiveNumber>
 
 /**
  * The root: the trigger's own box, in a row. The actions are placed against it, out of the flow, so the
@@ -87,7 +87,7 @@ const placed = (
       }),
     },
     // A phone's room is the number itself (`useLiveNumber`), never a live value.
-    native: maxWidth === undefined ? {} : { maxWidth: maxWidth as number },
+    native: maxWidth === undefined ? {} : { maxWidth },
   }
 }
 

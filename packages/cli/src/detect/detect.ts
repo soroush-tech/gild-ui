@@ -198,6 +198,7 @@ const FRAMEWORKS: [string, string][] = [
   ['@remix-run/react', 'Remix'],
   ['gatsby', 'Gatsby'],
   ['astro', 'Astro'],
+  ['nuxt', 'Nuxt'],
   ['expo', 'Expo'],
   ['react-native', 'React Native'],
 ]
@@ -220,6 +221,11 @@ export function isVikeApp(packageJson: PackageJson): boolean {
 /** Whether the app uses React Router in framework mode, which init sets up in its root route. */
 export function isReactRouterApp(packageJson: PackageJson): boolean {
   return findFramework(packageJson)?.[0] === '@react-router/dev'
+}
+
+/** Whether the app is built on Nuxt, which init sets up with Gild UI's Nuxt module when it is in Vue. */
+export function isNuxtApp(packageJson: PackageJson): boolean {
+  return findFramework(packageJson)?.[0] === 'nuxt'
 }
 
 /** Whether the app starts in its framework's entries, not in a root file: Next.js, Vike, React Router. */
